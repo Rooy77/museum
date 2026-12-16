@@ -26,25 +26,29 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const fetchStats = async () => {
-      const { db } = getFirebase();
-      const artworksSnap = await getDocs(collection(db, "artworks"));
-      const galleriesSnap = await getDocs(collection(db, "galleries"));
+      try {
+        const { db } = getFirebase();
+        const artworksSnap = await getDocs(collection(db, "artworks"));
+        const galleriesSnap = await getDocs(collection(db, "galleries"));
 
-      let published = 0;
-      let drafts = 0;
+        let published = 0;
+        let drafts = 0;
 
-      artworksSnap.forEach((doc) => {
-        const data = doc.data();
-        if (data.status === "published") published++;
-        else drafts++;
-      });
+        artworksSnap.forEach((doc) => {
+          const data = doc.data();
+          if (data.status === "published") published++;
+          else drafts++;
+        });
 
-      setStats({
-        total: artworksSnap.size,
-        published,
-        drafts,
-        galleries: galleriesSnap.size,
-      });
+        setStats({
+          total: artworksSnap.size,
+          published,
+          drafts,
+          galleries: galleriesSnap.size,
+        });
+      } catch (error) {
+        console.error("Erreur chargement des statistiques :", error);
+      }
     };
 
     fetchStats();
