@@ -95,20 +95,24 @@ export default function ArtworksPage() {
     galleries.find((g) => g.id === id)?.name || "—";
 
   const inputCls =
-    "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition";
-  const labelCls = "text-xs font-medium text-slate-500 block mb-1.5";
-  const cardCls = "rounded-2xl bg-white p-6 ring-1 ring-slate-200/70";
+    "w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/50 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-900/5 transition";
+  const labelCls = "text-xs font-medium text-zinc-400 uppercase tracking-wider block mb-1.5";
+  const cardCls = "rounded-2xl bg-white p-6 border border-zinc-200/70 shadow-2xs";
 
   return (
     <AdminShell>
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-blue-600 sm:text-3xl">Œuvres</h1>
-          <p className="mt-1 text-sm text-slate-400">{artworks.length} œuvre{artworks.length !== 1 ? "s" : ""}</p>
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white border border-zinc-200/80 text-xs text-zinc-500 mb-3 shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span>Collection du musée</span>
+          </div>
+          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-zinc-950">Œuvres</h1>
+          <p className="mt-1 text-sm text-zinc-500">{artworks.length} œuvre{artworks.length !== 1 ? "s" : ""}</p>
         </div>
         <button onClick={() => setShowForm(!showForm)}
-          className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700">
-          <Plus className="h-4 w-4" />
+          className="inline-flex items-center gap-2 bg-zinc-950 text-white text-sm font-medium px-4 py-2.5 rounded-xl hover:bg-zinc-800 transition shadow-xs">
+          <Plus className="w-4 h-4" />
           Ajouter une œuvre
         </button>
       </div>
@@ -116,7 +120,7 @@ export default function ArtworksPage() {
       <div className="space-y-5">
         {showForm && (
           <div className={cardCls}>
-            <h2 className="mb-5 text-sm font-semibold text-slate-900">Nouvelle œuvre</h2>
+            <h2 className="mb-5 text-base font-semibold text-zinc-950">Nouvelle œuvre</h2>
             <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
               <div>
@@ -212,11 +216,11 @@ export default function ArtworksPage() {
 
               <div className="flex gap-3 pt-2 sm:col-span-2">
                 <button type="submit" disabled={loading}
-                  className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700 disabled:opacity-50">
+                  className="rounded-xl bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-zinc-800 disabled:opacity-50">
                   {loading ? "Enregistrement..." : "Enregistrer"}
                 </button>
                 <button type="button" onClick={() => setShowForm(false)}
-                  className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-50">
+                  className="rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-zinc-600 border border-zinc-200 transition hover:bg-zinc-50">
                   Annuler
                 </button>
               </div>
@@ -224,38 +228,34 @@ export default function ArtworksPage() {
           </div>
         )}
 
-        <div className="rounded-2xl bg-white ring-1 ring-slate-200/70 overflow-hidden">
+        <div className="overflow-hidden rounded-2xl bg-white border border-zinc-200/70 shadow-2xs">
           {artworks.length === 0 ? (
             <div className="p-12 text-center">
-              <p className="text-sm text-slate-400">Aucune œuvre pour l&apos;instant.</p>
-              <p className="mt-1 text-xs text-slate-300">Commence par ajouter une œuvre.</p>
+              <p className="text-sm text-zinc-500">Aucune œuvre pour l&apos;instant.</p>
+              <p className="mt-1 text-xs text-zinc-400">Commence par ajouter une œuvre.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/60">
-                    <th className="px-6 py-4 text-left text-xs font-medium text-slate-400">Titre</th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-slate-400">Artiste</th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-slate-400">Galerie</th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-slate-400">Emplacement 3D</th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-slate-400">Statut</th>
+                  <tr className="border-b border-zinc-100 bg-zinc-50/50">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-zinc-400 uppercase tracking-wider">Titre</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-zinc-400 uppercase tracking-wider">Artiste</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-zinc-400 uppercase tracking-wider">Galerie</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-zinc-400 uppercase tracking-wider">Emplacement 3D</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-zinc-400 uppercase tracking-wider">Statut</th>
                     <th className="px-6 py-4" />
                   </tr>
                 </thead>
                 <tbody>
                   {artworks.map((artwork) => (
-                    <tr key={artwork.id} className="border-b border-slate-50 transition last:border-0 hover:bg-slate-50/60">
-                      <td className="px-6 py-4 text-sm font-medium text-slate-900">{artwork.title}</td>
-                      <td className="px-6 py-4 text-sm text-slate-500">{artwork.artist || "—"}</td>
-                      <td className="px-6 py-4 text-sm text-slate-500">{getGalleryName(artwork.galleryId)}</td>
-                      <td className="px-6 py-4 font-mono text-sm text-slate-400">{artwork.museumObjectId || "—"}</td>
+                    <tr key={artwork.id} className="border-b border-zinc-100 last:border-0 hover:bg-zinc-50/60 transition">
+                      <td className="px-6 py-4 text-sm font-medium text-zinc-950">{artwork.title}</td>
+                      <td className="px-6 py-4 text-sm text-zinc-500">{artwork.artist || "—"}</td>
+                      <td className="px-6 py-4 text-sm text-zinc-500">{getGalleryName(artwork.galleryId)}</td>
+                      <td className="px-6 py-4 font-mono text-sm text-zinc-400">{artwork.museumObjectId || "—"}</td>
                       <td className="px-6 py-4">
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                          artwork.status === "published"
-                            ? "bg-blue-50 text-blue-600"
-                            : "bg-slate-100 text-slate-500"
-                        }`}>
+                        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${artwork.status === "published" ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60" : "bg-zinc-100 text-zinc-500"}`}>
                           {artwork.status === "published" ? "Publié" : "Brouillon"}
                         </span>
                       </td>
