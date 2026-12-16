@@ -42,12 +42,9 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const fetchStats = async () => {
-      try {
-        const { db } = getFirebase();
-        const [artworksSnap, galleriesSnap] = await Promise.all([
-          getDocs(collection(db, "artworks")),
-          getDocs(collection(db, "galleries")),
-        ]);
+      const { db } = getFirebase();
+      const artworksSnap = await getDocs(collection(db, "artworks"));
+      const galleriesSnap = await getDocs(collection(db, "galleries"));
 
         let published = 0;
         let drafts = 0;
@@ -58,17 +55,12 @@ export default function DashboardPage() {
           else drafts++;
         });
 
-        setStats({
-          total: artworksSnap.size,
-          published,
-          drafts,
-          galleries: galleriesSnap.size,
-        });
-      } catch (error) {
-        console.error("Erreur lors du chargement des statistiques :", error);
-      } finally {
-        setLoading(false);
-      }
+      setStats({
+        total: artworksSnap.size,
+        published,
+        drafts,
+        galleries: galleriesSnap.size,
+      });
     };
 
     fetchStats();
