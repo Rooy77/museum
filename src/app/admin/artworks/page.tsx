@@ -10,8 +10,10 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
+import AdminShell from "@/components/admin/AdminShell";
 import ImageUpload from "@/components/admin/ImageUpload";
 import MultiImageUpload from "@/components/admin/MultiImageUpload";
+import { Plus } from "lucide-react";
 
 interface Gallery { id: string; name: string; }
 interface Artwork {
@@ -93,79 +95,58 @@ export default function ArtworksPage() {
     galleries.find((g) => g.id === id)?.name || "—";
 
   const inputCls =
-    "w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-black/10";
+    "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition";
+  const labelCls = "text-xs font-medium text-slate-500 block mb-1.5";
+  const cardCls = "rounded-2xl bg-white p-6 ring-1 ring-slate-200/70";
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      <aside className="w-56 bg-white border-r border-gray-100 flex flex-col py-6 px-4 fixed h-full">
-        <div className="flex items-center gap-2 mb-8 px-2">
-          <div className="w-8 h-8 bg-black rounded-lg" />
-          <span className="font-semibold text-sm text-gray-900">ONEMA Museum</span>
+    <AdminShell>
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-blue-600 sm:text-3xl">Œuvres</h1>
+          <p className="mt-1 text-sm text-slate-400">{artworks.length} œuvre{artworks.length !== 1 ? "s" : ""}</p>
         </div>
-        <p className="text-xs text-gray-400 uppercase tracking-widest mb-2 px-2">Menu</p>
-        <nav className="flex flex-col gap-1">
-          {[
-            { label: "Vue d'ensemble", href: "/admin/dashboard" },
-            { label: "Œuvres", href: "/admin/artworks", active: true },
-            { label: "Galeries", href: "/admin/galleries" },
-            { label: "Emplacements 3D", href: "/admin/settings" },
-          ].map((item) => (
-            <a key={item.href} href={item.href}
-              className={`px-3 py-2.5 rounded-xl text-sm transition ${
-                item.active ? "bg-black text-white font-medium" : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
-              }`}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-      </aside>
+        <button onClick={() => setShowForm(!showForm)}
+          className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700">
+          <Plus className="h-4 w-4" />
+          Ajouter une œuvre
+        </button>
+      </div>
 
-      <main className="ml-56 flex-1 p-8">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Œuvres</h1>
-            <p className="text-sm text-gray-400 mt-0.5">{artworks.length} œuvre{artworks.length !== 1 ? "s" : ""}</p>
-          </div>
-          <button onClick={() => setShowForm(!showForm)}
-            className="bg-black text-white text-sm px-4 py-2.5 rounded-xl hover:bg-gray-800 transition">
-            + Ajouter une œuvre
-          </button>
-        </div>
-
+      <div className="space-y-5">
         {showForm && (
-          <div className="bg-white rounded-2xl border border-gray-100 p-6 mb-6">
-            <h2 className="text-sm font-semibold text-gray-900 mb-5">Nouvelle œuvre</h2>
-            <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
+          <div className={cardCls}>
+            <h2 className="mb-5 text-sm font-semibold text-slate-900">Nouvelle œuvre</h2>
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">Titre *</label>
+                <label className={labelCls}>Titre *</label>
                 <input name="title" value={form.title} onChange={handleChange} required
                   placeholder="Titre de l'œuvre" className={inputCls} />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">Artiste</label>
+                <label className={labelCls}>Artiste</label>
                 <input name="artist" value={form.artist} onChange={handleChange}
                   placeholder="Nom de l'artiste" className={inputCls} />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">Année</label>
+                <label className={labelCls}>Année</label>
                 <input name="year" value={form.year} onChange={handleChange}
                   type="number" placeholder="2024" className={inputCls} />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">Catégorie</label>
+                <label className={labelCls}>Catégorie</label>
                 <input name="category" value={form.category} onChange={handleChange}
                   placeholder="Peinture, Sculpture..." className={inputCls} />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">Galerie *</label>
+                <label className={labelCls}>Galerie *</label>
                 <select name="galleryId" value={form.galleryId} onChange={handleChange} required
-                  className={`${inputCls} bg-white`}>
+                  className={inputCls}>
                   <option value="">Sélectionner une galerie</option>
                   {galleries.map((g) => (
                     <option key={g.id} value={g.id}>{g.name}</option>
@@ -174,24 +155,24 @@ export default function ArtworksPage() {
               </div>
 
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">Emplacement 3D *</label>
+                <label className={labelCls}>Emplacement 3D *</label>
                 <input name="museumObjectId" value={form.museumObjectId} onChange={handleChange}
                   placeholder="Ex: Artwork_01" className={inputCls} />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">Matériaux</label>
+                <label className={labelCls}>Matériaux</label>
                 <input name="materials" value={form.materials} onChange={handleChange}
                   placeholder="Huile sur toile..." className={inputCls} />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">Dimensions</label>
+                <label className={labelCls}>Dimensions</label>
                 <input name="dimensions" value={form.dimensions} onChange={handleChange}
                   placeholder="120 x 80 cm" className={inputCls} />
               </div>
 
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <ImageUpload
                   label="1. Image de couverture (celle exposée dans le musée)"
                   currentImage={form.mainImage}
@@ -199,7 +180,7 @@ export default function ArtworksPage() {
                 />
               </div>
 
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <MultiImageUpload
                   label="2. Autres images de la série (affichées dans la modale)"
                   images={form.images}
@@ -207,35 +188,35 @@ export default function ArtworksPage() {
                 />
               </div>
 
-              <div className="col-span-2">
-                <label className="text-xs font-medium text-gray-600 block mb-1">Description *</label>
+              <div className="sm:col-span-2">
+                <label className={labelCls}>Description *</label>
                 <textarea name="description" value={form.description} onChange={handleChange} required
                   rows={3} placeholder="Description de l'œuvre..."
                   className={`${inputCls} resize-none`} />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">Tags</label>
+                <label className={labelCls}>Tags</label>
                 <input name="tags" value={form.tags} onChange={handleChange}
                   placeholder="art, moderne, africain (séparés par virgule)" className={inputCls} />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">Statut</label>
+                <label className={labelCls}>Statut</label>
                 <select name="status" value={form.status} onChange={handleChange}
-                  className={`${inputCls} bg-white`}>
+                  className={inputCls}>
                   <option value="draft">Brouillon</option>
                   <option value="published">Publié</option>
                 </select>
               </div>
 
-              <div className="col-span-2 flex gap-3 pt-2">
+              <div className="flex gap-3 pt-2 sm:col-span-2">
                 <button type="submit" disabled={loading}
-                  className="bg-black text-white text-sm px-4 py-2.5 rounded-xl hover:bg-gray-800 transition disabled:opacity-50">
+                  className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700 disabled:opacity-50">
                   {loading ? "Enregistrement..." : "Enregistrer"}
                 </button>
                 <button type="button" onClick={() => setShowForm(false)}
-                  className="border border-gray-200 text-gray-600 text-sm px-4 py-2.5 rounded-xl hover:bg-gray-50 transition">
+                  className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-50">
                   Annuler
                 </button>
               </div>
@@ -243,53 +224,55 @@ export default function ArtworksPage() {
           </div>
         )}
 
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="rounded-2xl bg-white ring-1 ring-slate-200/70 overflow-hidden">
           {artworks.length === 0 ? (
             <div className="p-12 text-center">
-              <p className="text-gray-400 text-sm">Aucune œuvre pour l&apos;instant.</p>
-              <p className="text-gray-300 text-xs mt-1">Commence par ajouter une œuvre.</p>
+              <p className="text-sm text-slate-400">Aucune œuvre pour l&apos;instant.</p>
+              <p className="mt-1 text-xs text-slate-300">Commence par ajouter une œuvre.</p>
             </div>
           ) : (
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-gray-100">
-                  <th className="text-left text-xs font-medium text-gray-400 px-6 py-4">Titre</th>
-                  <th className="text-left text-xs font-medium text-gray-400 px-6 py-4">Artiste</th>
-                  <th className="text-left text-xs font-medium text-gray-400 px-6 py-4">Galerie</th>
-                  <th className="text-left text-xs font-medium text-gray-400 px-6 py-4">Emplacement 3D</th>
-                  <th className="text-left text-xs font-medium text-gray-400 px-6 py-4">Statut</th>
-                  <th className="px-6 py-4" />
-                </tr>
-              </thead>
-              <tbody>
-                {artworks.map((artwork) => (
-                  <tr key={artwork.id} className="border-b border-gray-50 hover:bg-gray-50 transition">
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">{artwork.title}</td>
-                    <td className="px-6 py-4 text-sm text-gray-500">{artwork.artist || "—"}</td>
-                    <td className="px-6 py-4 text-sm text-gray-500">{getGalleryName(artwork.galleryId)}</td>
-                    <td className="px-6 py-4 text-sm text-gray-400 font-mono">{artwork.museumObjectId || "—"}</td>
-                    <td className="px-6 py-4">
-                      <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                        artwork.status === "published"
-                          ? "bg-green-50 text-green-600"
-                          : "bg-gray-100 text-gray-500"
-                      }`}>
-                        {artwork.status === "published" ? "Publié" : "Brouillon"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <button onClick={() => handleDelete(artwork.id)}
-                        className="text-xs text-red-400 hover:text-red-600 transition">
-                        Supprimer
-                      </button>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-slate-100 bg-slate-50/60">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-slate-400">Titre</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-slate-400">Artiste</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-slate-400">Galerie</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-slate-400">Emplacement 3D</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-slate-400">Statut</th>
+                    <th className="px-6 py-4" />
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {artworks.map((artwork) => (
+                    <tr key={artwork.id} className="border-b border-slate-50 transition last:border-0 hover:bg-slate-50/60">
+                      <td className="px-6 py-4 text-sm font-medium text-slate-900">{artwork.title}</td>
+                      <td className="px-6 py-4 text-sm text-slate-500">{artwork.artist || "—"}</td>
+                      <td className="px-6 py-4 text-sm text-slate-500">{getGalleryName(artwork.galleryId)}</td>
+                      <td className="px-6 py-4 font-mono text-sm text-slate-400">{artwork.museumObjectId || "—"}</td>
+                      <td className="px-6 py-4">
+                        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                          artwork.status === "published"
+                            ? "bg-blue-50 text-blue-600"
+                            : "bg-slate-100 text-slate-500"
+                        }`}>
+                          {artwork.status === "published" ? "Publié" : "Brouillon"}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <button onClick={() => handleDelete(artwork.id)}
+                          className="text-xs text-red-400 transition hover:text-red-600">
+                          Supprimer
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
-      </main>
-    </div>
+      </div>
+    </AdminShell>
   );
 }

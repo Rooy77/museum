@@ -10,6 +10,8 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
+import AdminShell from "@/components/admin/AdminShell";
+import { Plus } from "lucide-react";
 
 interface Gallery {
   id: string;
@@ -62,88 +64,65 @@ export default function GalleriesPage() {
     fetchGalleries();
   };
 
+  const inputCls =
+    "w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition";
+  const labelCls = "text-sm font-medium text-slate-600 block mb-1.5";
+
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      <aside className="w-56 bg-white border-r border-gray-100 flex flex-col py-6 px-4 fixed h-full">
-        <div className="flex items-center gap-2 mb-8 px-2">
-          <div className="w-8 h-8 bg-black rounded-lg" />
-          <span className="font-semibold text-sm text-gray-900">ONEMA Museum</span>
+    <AdminShell>
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-blue-600 sm:text-3xl">Galeries</h1>
+          <p className="mt-1 text-sm text-slate-400">
+            {galleries.length} galerie{galleries.length !== 1 ? "s" : ""}
+          </p>
         </div>
-        <p className="text-xs text-gray-400 uppercase tracking-widest mb-2 px-2">Menu</p>
-        <nav className="flex flex-col gap-1">
-          {[
-            { label: "Vue d'ensemble", href: "/admin/dashboard" },
-            { label: "Œuvres", href: "/admin/artworks" },
-            { label: "Galeries", href: "/admin/galleries", active: true },
-            { label: "Emplacements 3D", href: "/admin/settings" },
-          ].map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className={`px-3 py-2.5 rounded-xl text-sm transition ${
-                item.active
-                  ? "bg-black text-white font-medium"
-                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
-              }`}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-      </aside>
+        <button
+          onClick={() => setShowForm(!showForm)}
+          className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700"
+        >
+          <Plus className="h-4 w-4" />
+          Ajouter une galerie
+        </button>
+      </div>
 
-      <main className="ml-56 flex-1 p-8">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Galeries</h1>
-            <p className="text-sm text-gray-400 mt-0.5">
-              {galleries.length} galerie{galleries.length !== 1 ? "s" : ""}
-            </p>
-          </div>
-          <button
-            onClick={() => setShowForm(!showForm)}
-            className="bg-black text-white text-sm px-4 py-2.5 rounded-xl hover:bg-gray-800 transition"
-          >
-            + Ajouter une galerie
-          </button>
-        </div>
-
+      <div className="space-y-5">
         {showForm && (
-          <div className="bg-white rounded-2xl border border-gray-100 p-6 mb-6">
-            <h2 className="text-sm font-semibold text-gray-900 mb-4">Nouvelle galerie</h2>
-            <form onSubmit={handleAdd} className="flex flex-col gap-4">
+          <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-200/70">
+            <h2 className="mb-4 text-sm font-semibold text-slate-900">Nouvelle galerie</h2>
+            <form onSubmit={handleAdd} className="grid grid-cols-1 gap-4">
               <div>
-                <label className="text-sm font-medium text-gray-700 block mb-1.5">Nom</label>
+                <label className={labelCls}>Nom</label>
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Ex: Galerie contemporaine"
                   required
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 transition"
+                  className={inputCls}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium text-gray-700 block mb-1.5">Description</label>
+                <label className={labelCls}>Description</label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Courte description de la galerie..."
                   rows={3}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 transition resize-none"
+                  className={`${inputCls} resize-none`}
                 />
               </div>
               <div className="flex gap-3">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="bg-black text-white text-sm px-4 py-2.5 rounded-xl hover:bg-gray-800 transition disabled:opacity-50"
+                  className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700 disabled:opacity-50"
                 >
                   {loading ? "Enregistrement..." : "Enregistrer"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="border border-gray-200 text-gray-600 text-sm px-4 py-2.5 rounded-xl hover:bg-gray-50 transition"
+                  className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-50"
                 >
                   Annuler
                 </button>
@@ -152,47 +131,49 @@ export default function GalleriesPage() {
           </div>
         )}
 
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200/70">
           {galleries.length === 0 ? (
             <div className="p-12 text-center">
-              <p className="text-gray-400 text-sm">Aucune galerie pour l&apos;instant.</p>
-              <p className="text-gray-300 text-xs mt-1">Commence par ajouter une galerie.</p>
+              <p className="text-sm text-slate-400">Aucune galerie pour l&apos;instant.</p>
+              <p className="mt-1 text-xs text-slate-300">Commence par ajouter une galerie.</p>
             </div>
           ) : (
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-gray-100">
-                  <th className="text-left text-xs font-medium text-gray-400 px-6 py-4">Nom</th>
-                  <th className="text-left text-xs font-medium text-gray-400 px-6 py-4">Description</th>
-                  <th className="text-left text-xs font-medium text-gray-400 px-6 py-4">Slug</th>
-                  <th className="px-6 py-4" />
-                </tr>
-              </thead>
-              <tbody>
-                {galleries.map((gallery) => (
-                  <tr key={gallery.id} className="border-b border-gray-50 hover:bg-gray-50 transition">
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">{gallery.name}</td>
-                    <td className="px-6 py-4 text-sm text-gray-400 max-w-xs truncate">
-                      {gallery.description || "—"}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-400 font-mono">
-                      {gallery.name?.toLowerCase().replace(/\s+/g, "-")}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <button
-                        onClick={() => handleDelete(gallery.id)}
-                        className="text-xs text-red-400 hover:text-red-600 transition"
-                      >
-                        Supprimer
-                      </button>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-slate-100 bg-slate-50/60">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-slate-400">Nom</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-slate-400">Description</th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-slate-400">Slug</th>
+                    <th className="px-6 py-4" />
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {galleries.map((gallery) => (
+                    <tr key={gallery.id} className="border-b border-slate-50 transition last:border-0 hover:bg-slate-50/60">
+                      <td className="px-6 py-4 text-sm font-medium text-slate-900">{gallery.name}</td>
+                      <td className="max-w-xs truncate px-6 py-4 text-sm text-slate-400">
+                        {gallery.description || "—"}
+                      </td>
+                      <td className="px-6 py-4 font-mono text-sm text-slate-400">
+                        {gallery.name?.toLowerCase().replace(/\s+/g, "-")}
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <button
+                          onClick={() => handleDelete(gallery.id)}
+                          className="text-xs text-red-400 transition hover:text-red-600"
+                        >
+                          Supprimer
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
-      </main>
-    </div>
+      </div>
+    </AdminShell>
   );
 }
