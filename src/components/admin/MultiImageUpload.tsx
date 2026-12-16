@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { Plus } from "lucide-react";
 
 interface MultiImageUploadProps {
   images: string[];
@@ -46,9 +47,9 @@ export default function MultiImageUpload({
 
   return (
     <div>
-      <label className="text-xs font-medium text-gray-600 block mb-1">{label}</label>
+      <label className="text-xs font-medium text-slate-500 block mb-1.5">{label}</label>
 
-      <div className="border-2 border-dashed border-gray-200 rounded-xl p-3">
+      <div className="border-2 border-dashed border-slate-200 rounded-xl p-3 bg-slate-50/50 transition hover:border-blue-300">
         {images.length > 0 && (
           <div className="grid grid-cols-4 gap-2 mb-3">
             {images.map((url, i) => (
@@ -63,7 +64,7 @@ export default function MultiImageUpload({
                 <button
                   type="button"
                   onClick={() => remove(url)}
-                  className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-xs leading-none opacity-0 group-hover:opacity-100 transition"
+                  className="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/70 text-white text-xs leading-none opacity-0 group-hover:opacity-100 transition"
                   aria-label="Retirer l'image"
                 >
                   ×
@@ -73,11 +74,12 @@ export default function MultiImageUpload({
           </div>
         )}
 
-        <label className="flex items-center justify-center h-16 cursor-pointer hover:bg-gray-50 rounded-lg transition">
-          <span className="text-sm text-gray-400">
+        <label className="flex items-center justify-center gap-2 h-16 cursor-pointer hover:bg-blue-50/50 rounded-lg transition">
+          <Plus className="h-4 w-4 text-blue-600" />
+          <span className="text-sm text-slate-500">
             {uploading > 0
               ? `Upload en cours (${uploading} restante${uploading > 1 ? "s" : ""})...`
-              : "+ Ajouter des images (plusieurs possibles)"}
+              : "Ajouter des images (plusieurs possibles)"}
           </span>
           <input
             type="file"

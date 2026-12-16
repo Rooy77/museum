@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { ImagePlus } from "lucide-react";
 
 interface ImageUploadProps {
   onUpload: (url: string) => void;
@@ -40,9 +41,9 @@ export default function ImageUpload({ onUpload, currentImage, label = "Image" }:
 
   return (
     <div>
-      <label className="text-xs font-medium text-gray-600 block mb-1">{label}</label>
+      <label className="text-xs font-medium text-slate-500 block mb-1.5">{label}</label>
 
-      <div className="border-2 border-dashed border-gray-200 rounded-xl overflow-hidden">
+      <div className="border-2 border-dashed border-slate-200 rounded-xl overflow-hidden bg-slate-50/50 transition hover:border-blue-300">
         {preview ? (
           <div className="relative">
             <Image
@@ -53,7 +54,7 @@ export default function ImageUpload({ onUpload, currentImage, label = "Image" }:
               unoptimized
               className="w-full h-40 object-cover"
             />
-            <label className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 hover:opacity-100 transition cursor-pointer">
+            <label className="absolute inset-0 flex items-center justify-center bg-slate-900/40 opacity-0 hover:opacity-100 transition cursor-pointer">
               <span className="text-white text-xs font-medium">
                 {uploading ? "Upload en cours..." : "Changer l'image"}
               </span>
@@ -61,12 +62,14 @@ export default function ImageUpload({ onUpload, currentImage, label = "Image" }:
             </label>
           </div>
         ) : (
-          <label className="flex flex-col items-center justify-center h-32 cursor-pointer hover:bg-gray-50 transition">
-            <div className="text-2xl mb-2">🖼️</div>
-            <span className="text-sm text-gray-400">
+          <label className="flex flex-col items-center justify-center h-32 cursor-pointer hover:bg-blue-50/50 transition">
+            <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <ImagePlus className="h-4 w-4" />
+            </span>
+            <span className="text-sm text-slate-500">
               {uploading ? "Upload en cours..." : "Cliquer pour ajouter une image"}
             </span>
-            <span className="text-xs text-gray-300 mt-1">PNG, JPG jusqu&apos;à 10MB</span>
+            <span className="text-xs text-slate-300 mt-1">PNG, JPG jusqu&apos;à 10MB</span>
             <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
           </label>
         )}
