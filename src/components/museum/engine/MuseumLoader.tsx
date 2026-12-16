@@ -6,7 +6,7 @@ import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { useMuseumStore, type TeleportPoint } from "@/stores/museum-store";
 
-const MODEL_PATH = "/models/onema-museum.glb";
+const MODEL_PATH = "/models/museum-blende.glb";
 
 export default function MuseumLoader() {
   const { scene } = useGLTF(MODEL_PATH);
