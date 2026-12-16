@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getFirebase } from "@/lib/firebase";
 import { useMuseumStore } from "@/stores/museum-store";
 
 interface ArtworkData {
@@ -48,6 +48,7 @@ export default function ArtworkInfo() {
       setArtwork(null);
       setIndex(0);
       try {
+        const { db } = getFirebase();
         const q = query(
           collection(db, "artworks"),
           where("museumObjectId", "==", selectedId),

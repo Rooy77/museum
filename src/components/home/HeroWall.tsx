@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import "@/lib/firebase";
+import { getFirestore } from "firebase/firestore";
+
+const db = getFirestore();
 
 // Cinq cadres de formats différents, accrochés sur une même ligne d'yeux
 const FRAMES = [

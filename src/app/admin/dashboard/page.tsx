@@ -1,10 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { collection, getDocs } from "firebase/firestore";
-import { db, auth } from "@/lib/firebase";
-import { useRouter } from "next/navigation";
-import { signOut } from "firebase/auth";
+import { getFirebase } from "@/lib/firebase";
+import AdminShell from "@/components/admin/AdminShell";
+import {
+  Palette,
+  CheckCircle2,
+  FileEdit,
+  Building2,
+  Plus,
+  ArrowUpRight,
+} from "lucide-react";
 
 interface Stats {
   total: number;
@@ -15,10 +23,10 @@ interface Stats {
 
 export default function DashboardPage() {
   const [stats, setStats] = useState<Stats>({ total: 0, published: 0, drafts: 0, galleries: 0 });
-  const router = useRouter();
 
   useEffect(() => {
     const fetchStats = async () => {
+      const { db } = getFirebase();
       const artworksSnap = await getDocs(collection(db, "artworks"));
       const galleriesSnap = await getDocs(collection(db, "galleries"));
 
@@ -42,95 +50,139 @@ export default function DashboardPage() {
     fetchStats();
   }, []);
 
-  const handleLogout = async () => {
-    await signOut(auth);
-    router.push("/admin/login");
-  };
+  const publishRate =
+    stats.total > 0 ? Math.round((stats.published / stats.total) * 100) : 0;
 
   const statCards = [
-    { label: "Total œuvres", value: stats.total },
-    { label: "Publiées", value: stats.published },
-    { label: "Brouillons", value: stats.drafts },
-    { label: "Galeries", value: stats.galleries },
+    { label: "Total œuvres", value: stats.total, icon: Palette, highlight: false },
+    { label: "Publiées", value: stats.published, icon: CheckCircle2, highlight: true },
+    { label: "Brouillons", value: stats.drafts, icon: FileEdit, highlight: false },
+    { label: "Galeries", value: stats.galleries, icon: Building2, highlight: false },
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      <aside className="w-56 bg-white border-r border-gray-100 flex flex-col py-6 px-4 fixed h-full">
-        <div className="flex items-center gap-2 mb-8 px-2">
-          <div className="w-8 h-8 bg-black rounded-lg" />
-          <span className="font-semibold text-sm text-gray-900">ONEMA Museum</span>
+    <AdminShell>
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-blue-600 sm:text-3xl">
+            Bonjour, Admin 👋
+          </h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Voici l&apos;état du musée aujourd&apos;hui
+          </p>
         </div>
+        <Link
+          href="/admin/artworks"
+          className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700"
+        >
+          <Plus className="h-4 w-4" />
+          Ajouter une œuvre
+        </Link>
+      </div>
 
-        <p className="text-xs text-gray-400 uppercase tracking-widest mb-2 px-2">Menu</p>
-
-        <nav className="flex flex-col gap-1">
-          {[
-            { label: "Vue d'ensemble", href: "/admin/dashboard", active: true },
-            { label: "Œuvres", href: "/admin/artworks", active: false },
-            { label: "Galeries", href: "/admin/galleries", active: false },
-            { label: "Emplacements 3D", href: "/admin/settings", active: false },
-          ].map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm transition ${
-                item.active
-                  ? "bg-black text-white font-medium"
-                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {statCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.label}
+              className={`rounded-2xl p-5 ring-1 transition ${
+                card.highlight
+                  ? "bg-blue-600 text-white ring-blue-600 shadow-lg shadow-blue-600/20"
+                  : "bg-white ring-slate-200/70"
               }`}
             >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="mt-auto">
-          <button
-            onClick={handleLogout}
-            className="w-full text-left px-3 py-2.5 rounded-xl text-sm text-gray-400 hover:bg-gray-50 hover:text-gray-900 transition"
-          >
-            Déconnexion
-          </button>
-        </div>
-      </aside>
-
-      <main className="ml-56 flex-1 p-8">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Bonjour, Admin 👋</h1>
-            <p className="text-sm text-gray-400 mt-0.5">Voici l&apos;état du musée aujourd&apos;hui</p>
-          </div>
-          <div className="w-9 h-9 bg-black rounded-full" />
-        </div>
-
-        <div className="grid grid-cols-4 gap-4 mb-8">
-          {statCards.map((card) => (
-            <div key={card.label} className="bg-white rounded-2xl border border-gray-100 p-5">
-              <p className="text-sm text-gray-400 mb-1">{card.label}</p>
-              <p className="text-3xl font-semibold text-gray-900">{card.value}</p>
+              <div className="mb-4 flex items-center justify-between">
+                <p
+                  className={`text-sm ${
+                    card.highlight ? "text-blue-100" : "text-slate-400"
+                  }`}
+                >
+                  {card.label}
+                </p>
+                <span
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                    card.highlight
+                      ? "bg-white/15 text-white"
+                      : "bg-blue-50 text-blue-600"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="text-3xl font-bold">{card.value}</p>
             </div>
-          ))}
-        </div>
+          );
+        })}
+      </div>
 
-        <div className="bg-white rounded-2xl border border-gray-100 p-6">
-          <h2 className="text-sm font-semibold text-gray-900 mb-4">Actions rapides</h2>
-          <div className="flex gap-3">
-            <a
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-200/70 lg:col-span-2">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-slate-900">
+              Actions rapides
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
               href="/admin/artworks"
-              className="bg-black text-white text-sm px-4 py-2.5 rounded-xl hover:bg-gray-800 transition"
+              className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700"
             >
-              + Ajouter une œuvre
-            </a>
-            <a
+              <Plus className="h-4 w-4" />
+              Ajouter une œuvre
+            </Link>
+            <Link
               href="/admin/galleries"
-              className="border border-gray-200 text-gray-700 text-sm px-4 py-2.5 rounded-xl hover:bg-gray-50 transition"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-medium text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-50"
             >
-              + Ajouter une galerie
-            </a>
+              <Plus className="h-4 w-4" />
+              Ajouter une galerie
+            </Link>
+          </div>
+
+          <div className="mt-8">
+            <div className="mb-2 flex items-center justify-between text-xs">
+              <span className="text-slate-400">Œuvres publiées</span>
+              <span className="font-medium text-slate-700">{publishRate}%</span>
+            </div>
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-blue-600 transition-all"
+                style={{ width: `${publishRate}%` }}
+              />
+            </div>
           </div>
         </div>
-      </main>
-    </div>
+
+        <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-200/70">
+          <h2 className="mb-4 text-sm font-semibold text-slate-900">
+            Accès rapide
+          </h2>
+          <div className="flex flex-col gap-2">
+            <Link
+              href="/admin/artworks"
+              className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 transition hover:bg-blue-50 hover:text-blue-700"
+            >
+              Gérer les œuvres
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/admin/galleries"
+              className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 transition hover:bg-blue-50 hover:text-blue-700"
+            >
+              Gérer les galeries
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/museum"
+              className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 transition hover:bg-blue-50 hover:text-blue-700"
+            >
+              Voir le musée
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </AdminShell>
   );
 }
