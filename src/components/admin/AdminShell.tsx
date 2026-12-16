@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { signOut } from "firebase/auth";
+import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { getFirebase } from "@/lib/firebase";
 import {
   LayoutDashboard,
@@ -26,12 +26,55 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [status, setStatus] = useState<"loading" | "authed" | "denied">(
+    "loading",
+  );
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    let unsubscribe: (() => void) | undefined;
+
+    try {
+      const { auth } = getFirebase();
+      unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        if (currentUser) {
+          setUser(currentUser);
+          setStatus("authed");
+        } else {
+          setUser(null);
+          setStatus("denied");
+          router.replace("/admin/login");
+        }
+      });
+    } catch {
+      setStatus("denied");
+      router.replace("/admin/login");
+    }
+
+    return () => unsubscribe?.();
+  }, [router]);
 
   const handleLogout = async () => {
-    const { auth } = getFirebase();
-    await signOut(auth);
-    router.push("/admin/login");
+    try {
+      const { auth } = getFirebase();
+      await signOut(auth);
+    } finally {
+      router.push("/admin/login");
+    }
   };
+
+  if (status !== "authed") {
+    return (
+      <div className="min-h-screen bg-[#FAFAFA] text-zinc-500 flex items-center justify-center p-6 text-sm">
+        {status === "loading"
+          ? "Vérification de la connexion..."
+          : "Redirection vers la connexion..."}
+      </div>
+    );
+  }
+
+  const displayName = user?.displayName || user?.email || "Curateur Admin";
+  const initials = displayName.slice(0, 2).toUpperCase();
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-zinc-900 flex font-sans">
@@ -116,11 +159,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         <div className="p-4 border-t border-zinc-100">
           <div className="flex items-center gap-3 px-3 py-2.5 mb-2 rounded-xl bg-zinc-50">
             <div className="w-8 h-8 rounded-full bg-zinc-900 text-white flex items-center justify-center text-xs font-medium">
-              AD
+              {initials}
             </div>
             <div className="overflow-hidden">
               <p className="text-xs font-medium text-zinc-900 truncate">
-                Curateur Admin
+                {displayName}
               </p>
               <p className="text-[11px] text-zinc-400 truncate">
                 Espace gestion
