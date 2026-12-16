@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     const result = await runCamelRunAgent({
       prompt:
         body.prompt ??
-        "Say hello to the Onema Museum visitor in one short sentence.",
+        "Say hello to the Plachiki Museum visitor in one short sentence.",
       followUp:
         body.followUp ??
         "Repeat the main word of your previous answer in one word.",

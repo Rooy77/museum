@@ -115,7 +115,7 @@ export async function runCamelRunAgent(
   });
 
   const agent = await client.beta.agents.create({
-    name: input.agentName ?? "Onema Museum Assistant",
+    name: input.agentName ?? "Plachiki Museum Assistant",
     model: CAMELRUN_MODEL,
     tools: [{ type: "agent_toolset_20260401" }],
   });
