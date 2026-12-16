@@ -38,10 +38,10 @@ export default function LoginPage() {
       <div className="w-full max-w-md bg-white rounded-2xl border border-zinc-200/70 p-8 shadow-2xs">
         <div className="mb-8">
           <div className="w-10 h-10 bg-zinc-950 rounded-xl flex items-center justify-center text-white font-serif font-bold text-lg shadow-xs mb-4">
-            O
+                            P
           </div>
           <span className="text-[11px] text-zinc-400 tracking-widest uppercase">
-            ONEMA · Museum Admin
+            Plachiki · Museum Admin
           </span>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950">
             Administration
@@ -67,7 +67,7 @@ export default function LoginPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@onema-museum.com"
+                placeholder="admin@plachiki.com"
                 required
                 className={`${inputCls} pl-10`}
               />

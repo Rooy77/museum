@@ -97,11 +97,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <div className="flex items-center justify-between mb-10">
             <Link href="/admin/dashboard" className="flex items-center gap-3">
               <div className="w-9 h-9 bg-zinc-950 rounded-xl flex items-center justify-center text-white font-serif font-bold text-lg shadow-xs">
-                O
+                P
               </div>
               <div>
                 <span className="font-semibold text-sm tracking-tight block leading-none">
-                  ONEMA
+                  Plachiki
                 </span>
                 <span className="text-[11px] text-zinc-400 tracking-widest uppercase">
                   Museum Admin
@@ -189,7 +189,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             <div className="w-7 h-7 bg-zinc-950 rounded-lg flex items-center justify-center text-white font-serif font-bold text-sm">
               O
             </div>
-            <span className="font-semibold text-sm">ONEMA Museum</span>
+            <span className="font-semibold text-sm">              Plachiki Museum</span>
           </div>
           <button
             onClick={() => setMobileMenuOpen(true)}

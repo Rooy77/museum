@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Musée virtuel ONEMA",
+  title: "Musée virtuel Plachiki",
   description: "Explorez le musée en 3D et découvrez les œuvres exposées.",
 };
 

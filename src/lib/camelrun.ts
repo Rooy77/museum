@@ -110,7 +110,7 @@ export async function runCamelRunAgent(
   const client = createCamelRunClient();
 
   const environment = await client.beta.environments.create({
-    name: input.environmentName ?? "onema-museum",
+    name: input.environmentName ?? "plachiki-museum",
     config: { type: "cloud" },
   });
 
