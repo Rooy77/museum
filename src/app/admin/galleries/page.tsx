@@ -9,7 +9,7 @@ import {
   doc,
   serverTimestamp,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getFirebase } from "@/lib/firebase";
 
 interface Gallery {
   id: string;
@@ -25,6 +25,7 @@ export default function GalleriesPage() {
   const [showForm, setShowForm] = useState(false);
 
   const fetchGalleries = async () => {
+    const { db } = getFirebase();
     const snap = await getDocs(collection(db, "galleries"));
     const data = snap.docs.map((doc) => ({
       id: doc.id,
@@ -40,6 +41,7 @@ export default function GalleriesPage() {
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    const { db } = getFirebase();
     await addDoc(collection(db, "galleries"), {
       name,
       description,
@@ -55,6 +57,7 @@ export default function GalleriesPage() {
   };
 
   const handleDelete = async (id: string) => {
+    const { db } = getFirebase();
     await deleteDoc(doc(db, "galleries", id));
     fetchGalleries();
   };

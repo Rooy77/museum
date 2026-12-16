@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
-import { db, auth } from "@/lib/firebase";
+import { getFirebase } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import Link from "next/link";
@@ -43,6 +43,7 @@ export default function DashboardPage() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
+        const { db } = getFirebase();
         const [artworksSnap, galleriesSnap] = await Promise.all([
           getDocs(collection(db, "artworks")),
           getDocs(collection(db, "galleries")),
@@ -74,6 +75,7 @@ export default function DashboardPage() {
   }, []);
 
   const handleLogout = async () => {
+    const { auth } = getFirebase();
     await signOut(auth);
     router.push("/admin/login");
   };

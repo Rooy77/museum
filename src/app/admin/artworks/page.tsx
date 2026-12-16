@@ -9,7 +9,7 @@ import {
   doc,
   serverTimestamp,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getFirebase } from "@/lib/firebase";
 import ImageUpload from "@/components/admin/ImageUpload";
 import MultiImageUpload from "@/components/admin/MultiImageUpload";
 
@@ -50,6 +50,7 @@ export default function ArtworksPage() {
   const [form, setForm] = useState(emptyForm);
 
   const fetchData = async () => {
+    const { db } = getFirebase();
     const artSnap = await getDocs(collection(db, "artworks"));
     const galSnap = await getDocs(collection(db, "galleries"));
     setArtworks(artSnap.docs.map((d) => ({ id: d.id, ...d.data() })) as Artwork[]);
@@ -66,6 +67,7 @@ export default function ArtworksPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    const { db } = getFirebase();
     await addDoc(collection(db, "artworks"), {
       ...form,
       year: parseInt(form.year) || 0,
@@ -82,6 +84,7 @@ export default function ArtworksPage() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Supprimer cette œuvre ?")) return;
+    const { db } = getFirebase();
     await deleteDoc(doc(db, "artworks", id));
     fetchData();
   };

@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useTexture } from "@react-three/drei";
 import { collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getFirebase } from "@/lib/firebase";
 import { useMuseumStore } from "@/stores/museum-store";
 
 const SLOTS = [
@@ -46,6 +46,7 @@ export default function MuseumModel() {
   useEffect(() => {
     const load = async () => {
       try {
+        const { db } = getFirebase();
         const q = query(collection(db, "artworks"), where("status", "==", "published"));
         const snap = await getDocs(q);
         const map: Record<string, string> = {};

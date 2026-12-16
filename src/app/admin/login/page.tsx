@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { getFirebase } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
@@ -18,6 +18,7 @@ export default function LoginPage() {
     setError("");
 
     try {
+      const { auth } = getFirebase();
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/admin/dashboard");
     } catch {
