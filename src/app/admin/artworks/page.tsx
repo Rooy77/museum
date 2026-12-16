@@ -11,6 +11,7 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import ImageUpload from "@/components/admin/ImageUpload";
+import MultiImageUpload from "@/components/admin/MultiImageUpload";
 
 interface Gallery { id: string; name: string; }
 interface Artwork {
@@ -38,6 +39,7 @@ const emptyForm = {
   featured: false,
   status: "draft",
   mainImage: "",
+  images: [] as string[],
 };
 
 export default function ArtworksPage() {
@@ -69,7 +71,6 @@ export default function ArtworksPage() {
       year: parseInt(form.year) || 0,
       slug: form.title.toLowerCase().replace(/\s+/g, "-"),
       tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean),
-      images: [],
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -189,9 +190,17 @@ export default function ArtworksPage() {
 
               <div className="col-span-2">
                 <ImageUpload
-                  label="Image principale"
+                  label="1. Image de couverture (celle exposée dans le musée)"
                   currentImage={form.mainImage}
                   onUpload={(url) => setForm((prev) => ({ ...prev, mainImage: url }))}
+                />
+              </div>
+
+              <div className="col-span-2">
+                <MultiImageUpload
+                  label="2. Autres images de la série (affichées dans la modale)"
+                  images={form.images}
+                  onChange={(urls) => setForm((prev) => ({ ...prev, images: urls }))}
                 />
               </div>
 

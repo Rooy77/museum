@@ -114,7 +114,7 @@ export default function GalleriesPage() {
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Ex: Galerie principale"
+                  placeholder="Ex: Galerie contemporaine"
                   required
                   className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 transition"
                 />
