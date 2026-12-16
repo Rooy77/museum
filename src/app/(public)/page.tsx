@@ -1,6 +1,5 @@
-
-import HomeMuseum from "@/components/museum/HomeMuseum";
+import HeroWall from "@/components/home/HeroWall";
 
 export default function HomePage() {
-  return <HomeMuseum />;
+  return <HeroWall />;
 }

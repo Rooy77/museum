@@ -1,5 +1,63 @@
 @import "tailwindcss";
 
+/* Palette du site public (l'admin garde les gris Tailwind) */
+@theme {
+  --color-wall: #e9ebe8;   /* enduit de la salle, blanc froid */
+  --color-ink: #101a2e;    /* texte et fond de visionneuse */
+  --color-frame: #1c1917;  /* bois noir des cadres */
+  --color-cobalt: #2740d6; /* le bleu des tableaux, seul accent */
+  --color-label: #f7f7f4;  /* papier des cartels */
+  --color-smoke: #5c6370;  /* texte secondaire */
+}
+
+@theme inline {
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-text: var(--font-literata), Georgia, serif;
+}
+
 body {
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Focus clavier visible, uniquement sur le site public */
+.site :focus-visible {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 2px;
+}
+
+/* Un seul moment orchestré : les cadres s'accrochent à l'arrivée */
+@keyframes hang {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) rotate(-1.5deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(4px) rotate(0.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Réponse à une action : ouverture de la modale */
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hang {
+    animation: hang 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .modal-in {
+    animation: modal-in 0.22s ease-out both;
+  }
 }
