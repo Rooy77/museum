@@ -11,10 +11,12 @@
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@tailwindcss/postcss": "^4.3.5",
     "cloudinary": "^2.12.0",
     "firebase": "^13.5.1",
     "framer-motion": "^15.0.3",
     "next": "16.5.1",
+    "postcss": "^8.5.35",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "^0.187.0",
@@ -28,7 +30,7 @@
     "@types/three": "^0.187.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.1",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "^4.3.3",
     "typescript": "^5"
   }
 }
