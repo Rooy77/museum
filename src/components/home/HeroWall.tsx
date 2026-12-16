@@ -1,13 +1,11 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { collection, getDocs, query, where } from "firebase/firestore";
-import "@/lib/firebase";
-import { getFirestore } from "firebase/firestore";
-
-const db = getFirestore();
+import { getFirebase } from "@/lib/firebase";
 
 // Cinq cadres de formats différents, accrochés sur une même ligne d'yeux
 const FRAMES = [
@@ -25,18 +23,27 @@ export default function HeroWall() {
   useEffect(() => {
     const load = async () => {
       try {
-        const q = query(collection(db, "artworks"), where("status", "==", "published"));
+        const { db } = getFirebase();
+
+        const q = query(
+          collection(db, "artworks"),
+          where("status", "==", "published")
+        );
+
         const snap = await getDocs(q);
         const urls: string[] = [];
+
         snap.forEach((d) => {
           const url = d.data().mainImage;
           if (url) urls.push(url);
         });
+
         setCovers(urls.slice(0, FRAMES.length));
       } catch (error) {
         console.error("Erreur chargement des couvertures:", error);
       }
     };
+
     load();
   }, []);
 

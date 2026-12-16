@@ -5,6 +5,7 @@ import { useTexture } from "@react-three/drei";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import { useMuseumStore } from "@/stores/museum-store";
+const { scene } = useGLTF("/models/museum-blende.glb");
 
 const SLOTS = [
   { id: "Artwork_01", position: [-3, 1.6, -4.9] as const },
