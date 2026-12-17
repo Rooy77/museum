@@ -187,7 +187,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         <header className="lg:hidden bg-white border-b border-zinc-200/80 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 bg-zinc-950 rounded-lg flex items-center justify-center text-white font-serif font-bold text-sm">
-              O
+              P
             </div>
             <span className="font-semibold text-sm">              Plachiki Museum</span>
           </div>

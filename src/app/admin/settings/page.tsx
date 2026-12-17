@@ -81,12 +81,12 @@ export default function SettingsPage() {
                 </span>
                 <Info className="w-4 h-4 text-zinc-400" />
               </div>
-              <p className="font-mono text-sm text-white">/models/museum-blende.glb</p>
+              <p className="font-mono text-sm text-white">/models/museum.glb</p>
               <p className="mt-3 text-xs text-zinc-400 leading-relaxed">
                 Les objets nommés <span className="font-mono text-zinc-200">Teleport_*</span>{" "}
                 créent les points de navigation. Les œuvres se placent avec le
                 nom d&apos;un objet 3D (par exemple{" "}
-                <span className="font-mono text-zinc-200">Artwork_01</span>).
+                <span className="font-mono text-zinc-200">ArtWork_01_1</span>).
               </p>
             </div>
           </div>

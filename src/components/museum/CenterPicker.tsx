@@ -8,7 +8,7 @@ import { useMuseumStore } from "@/stores/museum-store";
 function findArtworkId(obj: THREE.Object3D | null): string | null {
   let current = obj;
   while (current) {
-    if (current.name.startsWith("Artwork_")) return current.name;
+    if (current.name.startsWith("ArtWork_")) return current.name;
     current = current.parent;
   }
   return null;

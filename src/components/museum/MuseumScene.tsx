@@ -39,7 +39,7 @@ export default function MuseumScene() {
           href="/"
           className="flex items-center bg-label border border-ink/15 rounded-[3px] px-3 font-display font-extrabold tracking-tight text-ink hover:text-cobalt transition-colors"
         >
-          ONEMA
+          Plachiki
         </Link>
 
         <div

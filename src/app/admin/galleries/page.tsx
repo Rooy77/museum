@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   collection,
   getDocs,
   addDoc,
   deleteDoc,
   doc,
+  updateDoc,
   serverTimestamp,
 } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import AdminShell from "@/components/admin/AdminShell";
-import { Plus } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 
 interface Gallery {
   id: string;
@@ -25,43 +26,111 @@ export default function GalleriesPage() {
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [error, setError] = useState("");
 
-  const fetchGalleries = async () => {
-    const { db } = getFirebase();
-    const snap = await getDocs(collection(db, "galleries"));
-    const data = snap.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    })) as Gallery[];
-    setGalleries(data);
-  };
-
-  useEffect(() => {
-    fetchGalleries();
+  const fetchGalleries = useCallback(async () => {
+    try {
+      setError("");
+      const { db } = getFirebase();
+      const snap = await getDocs(collection(db, "galleries"));
+      const data = snap.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      })) as Gallery[];
+      setGalleries(data);
+    } catch (err) {
+      console.error("Erreur chargement des galeries :", err);
+      setError(
+        "Impossible de charger les galeries. Vérifie ta connexion et tes autorisations Firestore."
+      );
+    }
   }, []);
 
-  const handleAdd = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    const { db } = getFirebase();
-    await addDoc(collection(db, "galleries"), {
-      name,
-      description,
-      slug: name.toLowerCase().replace(/\s+/g, "-"),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+  useEffect(() => {
+    void fetchGalleries();
+  }, [fetchGalleries]);
+
+  const openCreateForm = () => {
+    setEditingId(null);
     setName("");
     setDescription("");
-    setShowForm(false);
-    setLoading(false);
-    fetchGalleries();
+    setShowForm(!showForm || editingId !== null);
+    setError("");
   };
 
-  const handleDelete = async (id: string) => {
-    const { db } = getFirebase();
-    await deleteDoc(doc(db, "galleries", id));
-    fetchGalleries();
+  const openEditForm = (gallery: Gallery) => {
+    setEditingId(gallery.id);
+    setName(gallery.name || "");
+    setDescription(gallery.description || "");
+    setShowForm(true);
+    setError("");
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingId(null);
+    setName("");
+    setDescription("");
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loading) return;
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const { db } = getFirebase();
+      const payload = {
+        name: name.trim(),
+        description,
+        slug: name.trim().toLowerCase().replace(/\s+/g, "-"),
+        updatedAt: serverTimestamp(),
+      };
+
+      if (editingId) {
+        await updateDoc(doc(db, "galleries", editingId), payload);
+      } else {
+        await addDoc(collection(db, "galleries"), {
+          ...payload,
+          createdAt: serverTimestamp(),
+        });
+      }
+
+      closeForm();
+      await fetchGalleries();
+    } catch (err) {
+      console.error("Erreur enregistrement galerie :", err);
+      setError(
+        "Impossible d'enregistrer cette galerie. Vérifie ta connexion et tes règles Firestore."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (gallery: Gallery) => {
+    if (
+      !confirm(
+        `Supprimer la galerie « ${gallery.name} » ? Cette action est définitive.`
+      )
+    )
+      return;
+
+    try {
+      setError("");
+      const { db } = getFirebase();
+      await deleteDoc(doc(db, "galleries", gallery.id));
+
+      if (editingId === gallery.id) closeForm();
+
+      await fetchGalleries();
+    } catch (err) {
+      console.error("Erreur suppression galerie :", err);
+      setError("Impossible de supprimer cette galerie.");
+    }
   };
 
   const inputCls =
@@ -82,7 +151,7 @@ export default function GalleriesPage() {
           </p>
         </div>
         <button
-          onClick={() => setShowForm(!showForm)}
+          onClick={openCreateForm}
           className="inline-flex items-center gap-2 bg-zinc-950 text-white text-sm font-medium px-4 py-2.5 rounded-xl hover:bg-zinc-800 transition shadow-xs"
         >
           <Plus className="w-4 h-4" />
@@ -90,11 +159,19 @@ export default function GalleriesPage() {
         </button>
       </div>
 
+      {error && (
+        <div className="mb-6 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+          {error}
+        </div>
+      )}
+
       <div className="space-y-5">
         {showForm && (
           <div className="rounded-2xl bg-white p-6 border border-zinc-200/70 shadow-2xs">
-            <h2 className="mb-4 text-base font-semibold text-zinc-950">Nouvelle galerie</h2>
-            <form onSubmit={handleAdd} className="grid grid-cols-1 gap-4">
+            <h2 className="mb-4 text-base font-semibold text-zinc-950">
+              {editingId ? "Modifier la galerie" : "Nouvelle galerie"}
+            </h2>
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4">
               <div>
                 <label className={labelCls}>Nom</label>
                 <input
@@ -121,11 +198,15 @@ export default function GalleriesPage() {
                   disabled={loading}
                   className="rounded-xl bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-zinc-800 disabled:opacity-50"
                 >
-                  {loading ? "Enregistrement..." : "Enregistrer"}
+                  {loading
+                    ? "Enregistrement..."
+                    : editingId
+                      ? "Mettre à jour"
+                      : "Enregistrer"}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowForm(false)}
+                  onClick={closeForm}
                   className="rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-zinc-600 border border-zinc-200 transition hover:bg-zinc-50"
                 >
                   Annuler
@@ -162,12 +243,24 @@ export default function GalleriesPage() {
                       <td className="px-6 py-4 font-mono text-sm text-zinc-400">
                         {gallery.name?.toLowerCase().replace(/\s+/g, "-")}
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
                         <button
-                          onClick={() => handleDelete(gallery.id)}
-                          className="text-xs text-red-400 transition hover:text-red-600"
+                          type="button"
+                          onClick={() => openEditForm(gallery)}
+                          aria-label={`Modifier ${gallery.name}`}
+                          title="Modifier"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-950 mr-2"
                         >
-                          Supprimer
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(gallery)}
+                          aria-label={`Supprimer ${gallery.name}`}
+                          title="Supprimer"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-red-400 transition hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </td>
                     </tr>
