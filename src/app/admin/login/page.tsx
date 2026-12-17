@@ -1,127 +1,133 @@
 "use client";
 
-import { useState } from "react";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { useEffect, useState } from "react";
+import {
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+} from "firebase/auth";
 import { getFirebase } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Mail, Sparkles } from "lucide-react";
+
+// Facultatif : si défini, seul ce compte Google est accepté (la vraie protection reste les règles Firestore)
+const ADMIN_EMAIL = (process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? "").trim().toLowerCase();
+
+function GoogleLogo() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.81z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.88-3a7.2 7.2 0 0 1-10.7-3.78H1.34v3.09A12 12 0 0 0 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.36 14.31a7.2 7.2 0 0 1 0-4.62V6.6H1.34a12 12 0 0 0 0 10.8l4.02-3.09z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.34 6.6l4.02 3.09A7.16 7.16 0 0 1 12 4.77z"
+      />
+    </svg>
+  );
+}
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(true);
   const router = useRouter();
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Déjà connecté : on va directement au tableau de bord
+  useEffect(() => {
+    const { auth } = getFirebase();
+    const unsub = onAuthStateChanged(auth, (user) => {
+      if (user) router.replace("/admin/dashboard");
+      else setChecking(false);
+    });
+    return unsub;
+  }, [router]);
+
+  const handleGoogle = async () => {
     setLoading(true);
     setError("");
 
     try {
       const { auth } = getFirebase();
-      await signInWithEmailAndPassword(auth, email.trim(), password);
-      router.push("/admin/dashboard");
-    } catch {
-      setError("Adresse e-mail ou mot de passe incorrect.");
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" }); // laisse choisir le compte
+
+      const result = await signInWithPopup(auth, provider);
+      const mail = (result.user.email ?? "").toLowerCase();
+
+      if (ADMIN_EMAIL && mail !== ADMIN_EMAIL) {
+        await signOut(auth);
+        setError("Ce compte Google n'a pas accès à l'administration.");
+        return;
+      }
+
+      router.replace("/admin/dashboard");
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+        // fenêtre fermée : rien à signaler
+      } else if (code === "auth/popup-blocked") {
+        setError("Le navigateur a bloqué la fenêtre Google. Autorise les pop-ups pour ce site, puis réessaie.");
+      } else if (code === "auth/unauthorized-domain") {
+        setError("Ce domaine n'est pas autorisé dans Firebase (Authentication, Paramètres, Domaines autorisés).");
+      } else if (code === "auth/operation-not-allowed") {
+        setError("La connexion Google n'est pas activée dans Firebase.");
+      } else if (code === "auth/network-request-failed") {
+        setError("Problème de connexion. Vérifie ton réseau.");
+      } else {
+        setError("Connexion impossible pour le moment. Réessaie.");
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  const inputCls =
-    "w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition";
-
   return (
-    <div className="min-h-screen bg-[#e8eef8] p-3 sm:p-5 lg:p-8 flex items-center justify-center">
-      <div className="w-full max-w-md rounded-[28px] bg-white p-6 shadow-xl shadow-slate-900/5 ring-1 ring-white sm:p-8">
-        <div className="rounded-2xl bg-white p-4 ring-1 ring-slate-200/70 sm:p-6">
-          <div className="mb-8">
-            <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/30">
-              <Sparkles className="h-5 w-5" />
-            </span>
-            <h1 className="text-2xl font-bold text-blue-600">Administration</h1>
-            <p className="mt-1 text-sm text-slate-400">
-              Connecte-toi avec ton adresse e-mail
-            </p>
+    <div className="min-h-screen bg-[#FAFAFA] text-zinc-900 flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-zinc-200/70 p-8 shadow-2xs">
+        <div className="mb-8">
+          <div className="w-10 h-10 bg-zinc-950 rounded-xl flex items-center justify-center text-white font-serif font-bold text-lg shadow-xs mb-4">
+            O
           </div>
+          <span className="text-[11px] text-zinc-400 tracking-widest uppercase">
+            ONEMA · Museum Admin
+          </span>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950">
+            Administration
+          </h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            Connecte-toi avec ton compte Google
+          </p>
+        </div>
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label
-                htmlFor="email"
-                className="mb-1.5 block text-sm font-medium text-slate-700"
-              >
-                Adresse e-mail
-              </label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@onema-museum.com"
-                  required
-                  className={`${inputCls} pl-10`}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="password"
-                className="mb-1.5 block text-sm font-medium text-slate-700"
-              >
-                Mot de passe
-              </label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  className={`${inputCls} pr-11`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={
-                    showPassword
-                      ? "Masquer le mot de passe"
-                      : "Afficher le mot de passe"
-                  }
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-slate-600"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-            </div>
-
+        {checking ? (
+          <p className="text-sm text-zinc-400">Vérification…</p>
+        ) : (
+          <div className="space-y-4">
             {error && (
-              <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-500">
-                {error}
-              </p>
+              <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>
             )}
 
             <button
-              type="submit"
+              type="button"
+              onClick={handleGoogle}
               disabled={loading}
-              className="w-full rounded-full bg-blue-600 py-2.5 text-sm font-medium text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700 disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-900 shadow-xs transition hover:bg-zinc-50 disabled:opacity-50"
             >
-              {loading ? "Connexion..." : "Se connecter"}
+              <GoogleLogo />
+              {loading ? "Connexion…" : "Continuer avec Google"}
             </button>
-          </form>
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

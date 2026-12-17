@@ -4,12 +4,17 @@
 import { useEffect } from "react";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { useMuseumStore, type TeleportPoint } from "@/stores/museum-store";
+
+import {
+  useMuseumStore,
+  type TeleportPoint,
+} from "@/stores/museum-store";
 
 const MODEL_PATH = "/models/museum-blende.glb";
 
 export default function MuseumLoader() {
   const { scene } = useGLTF(MODEL_PATH);
+
   const setTeleportPoints = useMuseumStore(
     (state) => state.setTeleportPoints
   );
@@ -24,11 +29,17 @@ export default function MuseumLoader() {
     const quaternion = new THREE.Quaternion();
 
     scene.traverse((object) => {
-      if (!object.name.startsWith("Teleport_")) return;
+      if (!object.name.startsWith("Teleport_")) {
+        return;
+      }
 
+      // Position mondiale de l'objet
       object.getWorldPosition(position);
+
+      // Orientation mondiale de l'objet
       object.getWorldQuaternion(quaternion);
 
+      // Direction vers laquelle le visiteur doit regarder
       direction
         .set(0, 0, -1)
         .applyQuaternion(quaternion)
@@ -38,14 +49,17 @@ export default function MuseumLoader() {
 
       points.push({
         id,
+
         label: id
           .replace("Teleport_", "")
           .replaceAll("_", " "),
+
         position: [
           position.x,
           position.y,
           position.z,
         ],
+
         direction: [
           direction.x,
           direction.y,
@@ -53,6 +67,11 @@ export default function MuseumLoader() {
         ],
       });
     });
+
+    console.log(
+      `${points.length} destination(s) de téléportation détectée(s)`,
+      points
+    );
 
     setTeleportPoints(points);
 

@@ -1,0 +1,276 @@
+.root {
+  color-scheme: light;
+  --beige: #f1e4cc;
+  --choco: #3d2011;
+  --orange: #8f421b;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background: var(--beige);
+  color: var(--choco);
+  font: 300 18px/1.65 var(--font-figtree), system-ui, sans-serif;
+  overflow-x: clip;
+}
+.root,
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+/* Fond texturé qui bouge doucement */
+.root::before {
+  content: "";
+  position: fixed;
+  inset: -6vh -6vw;
+  z-index: -1;
+  background: url(/portfolio/fond.jpg) center/cover;
+  animation: eau 30s ease-in-out infinite alternate;
+}
+@keyframes eau {
+  to {
+    transform: scale(1.08) translate(1.5vw, -2vh);
+  }
+}
+
+.root a {
+  color: inherit;
+}
+
+/* Navigation */
+.root nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(241, 228, 204, 0.94);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 14px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 20px 10px;
+}
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-right: auto;
+  font-size: 0.95rem;
+}
+.menu a {
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.menu a.ici {
+  border-color: var(--orange);
+  font-weight: 800;
+}
+.root button {
+  font: inherit;
+  font-size: 0.9rem;
+  background: none;
+  color: inherit;
+  border: 1px solid;
+  border-radius: 30px;
+  padding: 4px 16px;
+  cursor: pointer;
+}
+.burger {
+  display: none;
+  margin-right: auto;
+}
+@media (max-width: 940px) {
+  .burger {
+    display: block;
+  }
+  .menu {
+    display: none;
+    order: 3;
+    width: 100%;
+    flex-direction: column;
+  }
+  .menu.ouvert {
+    display: flex;
+  }
+}
+
+/* Blocs de page */
+.root header,
+.root section,
+.root footer {
+  max-width: 1100px;
+  margin: auto;
+  padding: 80px 22px;
+}
+.root header {
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 30px;
+  text-align: center;
+}
+.root h1 {
+  margin: 0;
+  font-size: clamp(3.2rem, 13vw, 8.5rem);
+  line-height: 0.95;
+  font-weight: 300;
+}
+.root h1 b {
+  display: block;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.hero {
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  object-fit: cover;
+  border-radius: 24px;
+  animation: flotte 9s ease-in-out infinite alternate;
+}
+.btn {
+  display: inline-block;
+  background: var(--choco);
+  color: var(--beige);
+  border-radius: 40px;
+  padding: 10px 26px;
+  text-decoration: none;
+  font-weight: 800;
+}
+.root .btn {
+  color: var(--beige);
+}
+
+/* Titres : les mots dansent, l'ensemble apparaît en glissant */
+.root h2 {
+  margin: 0 0 30px;
+  line-height: 1;
+  transform: translateX(-30px);
+  opacity: 0.3;
+  transition: 1s;
+}
+.vu h2 {
+  transform: none;
+  opacity: 1;
+}
+.mot {
+  display: inline-block;
+  margin-right: 0.25em;
+  animation: danse 5s ease-in-out infinite alternate;
+}
+.gros {
+  font-weight: 800;
+  font-size: clamp(2.6rem, 9vw, 5.5rem);
+  color: var(--orange);
+}
+.petit {
+  font-weight: 300;
+  font-size: clamp(1.5rem, 4.5vw, 2.6rem);
+  animation-delay: -2.5s;
+}
+.root h3 {
+  font-weight: 800;
+  margin: 44px 0 8px;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+@keyframes danse {
+  to {
+    transform: translateY(-7px);
+  }
+}
+@keyframes flotte {
+  to {
+    transform: translateY(-12px);
+  }
+}
+
+/* Ruban qui défile */
+.ruban {
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--choco);
+  color: var(--beige);
+  padding: 12px 0;
+}
+.ruban > div {
+  display: inline-block;
+  animation: defile 28s linear infinite;
+}
+.ruban b {
+  font-size: 2rem;
+  margin: 0 16px;
+}
+.ruban i {
+  font-style: normal;
+  margin-right: 16px;
+}
+@keyframes defile {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Mur d'images */
+.mur {
+  columns: 3 240px;
+  column-gap: 18px;
+}
+.root figure {
+  break-inside: avoid;
+  margin: 0 0 20px;
+}
+.root figure img,
+.root video {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+  cursor: zoom-in;
+}
+.root video {
+  cursor: auto;
+  margin-bottom: 20px;
+}
+.root figcaption {
+  font-size: 0.85rem;
+  padding-top: 5px;
+}
+.bio {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 36px;
+  align-items: start;
+}
+@media (max-width: 700px) {
+  .bio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Visionneuse plein écran */
+.root dialog {
+  border: 0;
+  padding: 0;
+  background: none;
+  max-width: 95vw;
+}
+.lightImg {
+  max-width: 95vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  display: block;
+}
+.root dialog::backdrop {
+  background: rgba(40, 18, 6, 0.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

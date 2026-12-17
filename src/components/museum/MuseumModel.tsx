@@ -1,118 +1,186 @@
+
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
-import { useTexture } from "@react-three/drei";
+import { useEffect, useState } from "react";
+import { useGLTF } from "@react-three/drei";
+import * as THREE from "three";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import { useMuseumStore } from "@/stores/museum-store";
-const { scene } = useGLTF("/models/museum-blende.glb");
+import { MUSEUM_SLOTS, slotIdFromObject } from "@/lib/museum-slots";
 
-const SLOTS = [
-  { id: "Artwork_01", position: [-3, 1.6, -4.9] as const },
-  { id: "Artwork_02", position: [0, 1.6, -4.9] as const },
-  { id: "Artwork_03", position: [3, 1.6, -4.9] as const },
-];
+const MODEL_URL = "/models/museum.glb";
 
-// Zone max occupée par la peinture à l'intérieur du cadre
-const MAX_W = 1.5;
-const MAX_H = 1.0;
+// Le fichier du designer est en centimètres, la scène en mètres
+const MODEL_SCALE = 0.01;
 
-function Painting({ url }: { url: string }) {
-  const texture = useTexture(url);
-  const img = texture.image as { width: number; height: number };
-  const ratio = img.width / img.height;
-
-  // On garde les proportions de la photo, sans la déformer
-  let w = MAX_W;
-  let h = w / ratio;
-  if (h > MAX_H) {
-    h = MAX_H;
-    w = h * ratio;
+// Recherche de la toile dans chaque emplacement 3D
+function findImageMesh(node: THREE.Object3D): THREE.Mesh | null {
+  for (const child of node.children) {
+    if (
+      child.name.toLowerCase().startsWith("image") &&
+      (child as THREE.Mesh).isMesh
+    ) {
+      return child as THREE.Mesh;
+    }
   }
-
-  return (
-    <mesh position={[0, 0, 0.045]}>
-      <planeGeometry args={[w, h]} />
-      <meshBasicMaterial map={texture} toneMapped={false} />
-    </mesh>
-  );
+  return null;
 }
 
 export default function MuseumModel() {
+  const { scene } = useGLTF(MODEL_URL);
+
   const selectObject = useMuseumStore((s) => s.selectObject);
-  const selectedId = useMuseumStore((s) => s.selectedObjectId);
+
   const [images, setImages] = useState<Record<string, string>>({});
 
-  // Charge les œuvres publiées : emplacement 3D -> image de couverture
+  // Chargement des œuvres publiées depuis Firebase
   useEffect(() => {
-    const load = async () => {
+    let cancelled = false;
+
+    const loadArtworks = async () => {
       try {
+        // Initialisation Firebase uniquement dans le navigateur
         const { db } = getFirebase();
-        const q = query(collection(db, "artworks"), where("status", "==", "published"));
+
+        const q = query(
+          collection(db, "artworks"),
+          where("status", "==", "published")
+        );
+
         const snap = await getDocs(q);
+
         const map: Record<string, string> = {};
+
         snap.forEach((d) => {
           const data = d.data();
+
           if (data.museumObjectId && data.mainImage) {
             map[data.museumObjectId] = data.mainImage;
           }
         });
-        setImages(map);
+
+        if (!cancelled) {
+          setImages(map);
+        }
       } catch (error) {
-        console.error("Erreur chargement des œuvres:", error);
+        console.error("Erreur chargement des œuvres :", error);
       }
     };
-    load();
+
+    loadArtworks();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
+  // Application des images sur les toiles du musée
+  useEffect(() => {
+    scene.updateWorldMatrix(true, true);
+
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin("anonymous");
+
+    const created: THREE.Texture[] = [];
+    let cancelled = false;
+
+    MUSEUM_SLOTS.forEach(({ id }) => {
+      const node = scene.getObjectByName(id);
+      const mesh = node ? findImageMesh(node) : null;
+
+      if (!mesh) return;
+
+      if (!mesh.userData.originalMaterial) {
+        mesh.userData.originalMaterial = mesh.material;
+      }
+
+      const url = images[id];
+
+      if (!url) {
+        mesh.material = mesh.userData.originalMaterial;
+        return;
+      }
+
+      const size = new THREE.Box3()
+        .setFromObject(mesh)
+        .getSize(new THREE.Vector3());
+
+      const planeAspect = Math.max(size.x, size.z) / size.y;
+
+      loader.load(
+        url,
+        (tex) => {
+          if (cancelled) {
+            tex.dispose();
+            return;
+          }
+
+          tex.flipY = false;
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = 8;
+
+          const img = tex.image as {
+            width: number;
+            height: number;
+          };
+
+          const texAspect = img.width / img.height;
+
+          if (texAspect > planeAspect) {
+            tex.repeat.x = planeAspect / texAspect;
+            tex.offset.x = (1 - tex.repeat.x) / 2;
+          } else {
+            tex.repeat.y = texAspect / planeAspect;
+            tex.offset.y = (1 - tex.repeat.y) / 2;
+          }
+
+          created.push(tex);
+
+          mesh.material = new THREE.MeshBasicMaterial({
+            map: tex,
+            toneMapped: false,
+            side: THREE.DoubleSide,
+          });
+        },
+        undefined,
+        (error) => {
+          console.error(`Erreur chargement image ${id}:`, error);
+        }
+      );
+    });
+
+    return () => {
+      cancelled = true;
+      created.forEach((t) => t.dispose());
+    };
+  }, [scene, images]);
+
   return (
-    <group>
-      {/* Sol */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[14, 12]} />
-        <meshStandardMaterial color="#f2f2f2" />
-      </mesh>
+    <primitive
+      object={scene}
+      scale={MODEL_SCALE}
+      onClick={(e: {
+        stopPropagation: () => void;
+        object: THREE.Object3D;
+      }) => {
+        const id = slotIdFromObject(e.object);
 
-      {/* Murs */}
-      <mesh position={[0, 2, -5]}>
-        <boxGeometry args={[14, 4, 0.2]} />
-        <meshStandardMaterial color="#ffffff" />
-      </mesh>
-      <mesh position={[-7, 2, 0]}>
-        <boxGeometry args={[0.2, 4, 12]} />
-        <meshStandardMaterial color="#ffffff" />
-      </mesh>
-      <mesh position={[7, 2, 0]}>
-        <boxGeometry args={[0.2, 4, 12]} />
-        <meshStandardMaterial color="#ffffff" />
-      </mesh>
-
-      {/* Cadres cliquables */}
-      {SLOTS.map((slot) => (
-        <mesh
-          key={slot.id}
-          name={slot.id}
-          position={[...slot.position]}
-          onClick={(e) => {
-            e.stopPropagation();
-            selectObject(slot.id);
-          }}
-          onPointerOver={() => (document.body.style.cursor = "pointer")}
-          onPointerOut={() => (document.body.style.cursor = "auto")}
-        >
-          <boxGeometry args={[1.6, 1.1, 0.08]} />
-          <meshStandardMaterial
-            color={selectedId === slot.id ? "#111111" : "#2a2a2a"}
-          />
-
-          {/* La photo est enfant du cadre : cliquer dessus sélectionne bien l'emplacement */}
-          {images[slot.id] && (
-            <Suspense fallback={null}>
-              <Painting url={images[slot.id]} />
-            </Suspense>
-          )}
-        </mesh>
-      ))}
-    </group>
+        if (id) {
+          e.stopPropagation();
+          selectObject(id);
+        }
+      }}
+      onPointerOver={(e: { object: THREE.Object3D }) => {
+        if (slotIdFromObject(e.object)) {
+          document.body.style.cursor = "pointer";
+        }
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = "auto";
+      }}
+    />
   );
 }
+
+useGLTF.preload(MODEL_URL);
