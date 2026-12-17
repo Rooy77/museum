@@ -16,7 +16,13 @@ export type Section = {
   bio?: { portrait: Fig; blocks: Block[] };
 };
 
-export const MENU: { id: string; label: L }[] = [
+export type MenuItem = {
+  id: string;
+  label: L;
+  children?: { id: string; label: L }[];
+};
+
+export const MENU: MenuItem[] = [
   {
     "id": "accueil",
     "label": {
@@ -32,32 +38,41 @@ export const MENU: { id: string; label: L }[] = [
     }
   },
   {
-    "id": "illustration",
+    "id": "oeuvres",
     "label": {
-      "fr": "Illustration",
-      "en": "Illustration"
-    }
-  },
-  {
-    "id": "jeunesse",
-    "label": {
-      "fr": "Albums jeunesse",
-      "en": "Children’s books"
-    }
-  },
-  {
-    "id": "bd",
-    "label": {
-      "fr": "Bande dessinée",
-      "en": "Comics"
-    }
-  },
-  {
-    "id": "peinture",
-    "label": {
-      "fr": "Peinture et fresque",
-      "en": "Painting & murals"
-    }
+      "fr": "Œuvres",
+      "en": "Works"
+    },
+    "children": [
+      {
+        "id": "illustration",
+        "label": {
+          "fr": "Illustration",
+          "en": "Illustration"
+        }
+      },
+      {
+        "id": "jeunesse",
+        "label": {
+          "fr": "Albums jeunesse",
+          "en": "Children’s books"
+        }
+      },
+      {
+        "id": "bd",
+        "label": {
+          "fr": "Bande dessinée",
+          "en": "Comics"
+        }
+      },
+      {
+        "id": "peinture",
+        "label": {
+          "fr": "Peinture et fresque",
+          "en": "Painting & murals"
+        }
+      }
+    ]
   },
   {
     "id": "actualite",

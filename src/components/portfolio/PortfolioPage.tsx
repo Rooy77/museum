@@ -61,7 +61,60 @@ function Fleche() {
   );
 }
 
-// Titre de section : le premier mot en grand et en rouge, les autres plus fins
+function Chevron() {
+  return (
+    <svg
+      className={styles.chevron}
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2.5 4.5 6 8l3.5-3.5" />
+    </svg>
+  );
+}
+
+function IconeLangue() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6" />
+    </svg>
+  );
+}
+
+function IconeFermer() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+function IconeCourriel() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+      <path d="m3.5 7 8.5 6 8.5-6" />
+    </svg>
+  );
+}
+
+function IconeTelephone() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+    </svg>
+  );
+}
+
+const COL_GAUCHE = ["accueil", "apropos", "oeuvres"];
+const COL_DROITE = ["actualite", "contact"];
+
+// Titre de section : le premier mot en grand et en couleur, les autres plus fins
 function Title({ t }: { t: L }) {
   const words = t[useLang()].split(" ");
   return (
@@ -79,10 +132,20 @@ function Title({ t }: { t: L }) {
 
 const WALL_SIZES = "(min-width: 1100px) 340px, (min-width: 700px) 33vw, 100vw";
 
-function Figure({ fig, onOpen }: { fig: Fig; onOpen: (fig: Fig) => void }) {
+function Figure({
+  fig,
+  onOpen,
+  num,
+  legende = true,
+}: {
+  fig: Fig;
+  onOpen: (fig: Fig) => void;
+  num?: number;
+  legende?: boolean;
+}) {
   const lang = useLang();
   return (
-    <figure>
+    <figure className={styles.oeuvre}>
       <Image
         src={fig.src}
         alt={fig.alt}
@@ -93,7 +156,16 @@ function Figure({ fig, onOpen }: { fig: Fig; onOpen: (fig: Fig) => void }) {
         onClick={() => onOpen(fig)}
         onKeyDown={(e) => e.key === "Enter" && onOpen(fig)}
       />
-      <figcaption>{fig.caption[lang]}</figcaption>
+      {legende && (
+        <figcaption className={styles.legende}>
+          {num != null && (
+            <span className={styles.legendeNum}>
+              {String(num).padStart(2, "0")}
+            </span>
+          )}
+          <span className={styles.legendeTexte}>{fig.caption[lang]}</span>
+        </figcaption>
+      )}
     </figure>
   );
 }
@@ -125,7 +197,12 @@ function Blocks({
             return (
               <div className={styles.mur} key={i}>
                 {b.figs.map((f, j) => (
-                  <Figure key={`${f.src}-${j}`} fig={f} onOpen={onOpen} />
+                  <Figure
+                    key={`${f.src}-${j}`}
+                    fig={f}
+                    onOpen={onOpen}
+                    num={j + 1}
+                  />
                 ))}
               </div>
             );
@@ -191,6 +268,16 @@ export default function PortfolioPage() {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  // Le menu plein écran bloque le défilement de la page
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [menuOpen]);
+
   useEffect(() => {
     return () => {
       document.documentElement.lang = "fr";
@@ -218,7 +305,7 @@ export default function PortfolioPage() {
     }
   }, []);
 
-  // En-tête clair sur le hero rouge, crème une fois plus bas
+  // En-tête clair sur le hero coloré, sable une fois plus bas
   useEffect(() => {
     const onScroll = () => {
       setSurHero(!unlocked || window.scrollY < window.innerHeight - 96);
@@ -279,6 +366,10 @@ export default function PortfolioPage() {
 
   const vu = (id: string) => (seen.has(id) ? styles.vu : undefined);
 
+  // Une entrée du menu est active si elle-même ou une de ses sous-entrées l'est
+  const estActif = (id: string, children?: { id: string }[]) =>
+    active === id || !!children?.some((c) => c.id === active);
+
   return (
     <LangContext.Provider value={lang}>
       <div
@@ -298,15 +389,9 @@ export default function PortfolioPage() {
               aria-label="Plachiki Benali, accueil"
             >
               <span className={styles.logoPastille}>P</span>
-              <span className={styles.logoTexte}>
-                Plachiki<em>Benali</em>
-              </span>
             </a>
 
-            <div
-              className={`${styles.menu} ${menuOpen ? styles.ouvert : ""}`}
-              onClick={() => setMenuOpen(false)}
-            >
+            <div className={styles.menu}>
               {MENU.map((m, i) => (
                 <Fragment key={m.id}>
                   {i > 0 && (
@@ -314,13 +399,44 @@ export default function PortfolioPage() {
                       /
                     </span>
                   )}
-                  <a
-                    href={`#${m.id}`}
-                    onClick={goTo(m.id)}
-                    className={active === m.id ? styles.ici : undefined}
-                  >
-                    <T t={m.label} />
-                  </a>
+                  {m.children ? (
+                    <div
+                      className={`${styles.groupe} ${
+                        estActif(m.id, m.children) ? styles.groupeActif : ""
+                      }`}
+                    >
+                      <a
+                        href={`#${m.children[0].id}`}
+                        onClick={goTo(m.children[0].id)}
+                        className={
+                          estActif(m.id, m.children) ? styles.ici : undefined
+                        }
+                      >
+                        <T t={m.label} />
+                        <Chevron />
+                      </a>
+                      <div className={styles.sousMenu}>
+                        {m.children.map((c) => (
+                          <a
+                            key={c.id}
+                            href={`#${c.id}`}
+                            onClick={goTo(c.id)}
+                            className={active === c.id ? styles.ici : undefined}
+                          >
+                            <T t={c.label} />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <a
+                      href={`#${m.id}`}
+                      onClick={goTo(m.id)}
+                      className={active === m.id ? styles.ici : undefined}
+                    >
+                      <T t={m.label} />
+                    </a>
+                  )}
                 </Fragment>
               ))}
               <span className={styles.sep} aria-hidden="true">
@@ -334,12 +450,16 @@ export default function PortfolioPage() {
             <div className={styles.navActions}>
               <button
                 type="button"
-                className={styles.burger}
+                className={`${styles.burger} ${
+                  menuOpen ? styles.burgerOuvert : ""
+                }`}
                 onClick={() => setMenuOpen((o) => !o)}
                 aria-expanded={menuOpen}
-                aria-label="Menu"
+                aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
               >
-                {menuOpen ? "Fermer" : "Menu"}
+                <span className={styles.barre} aria-hidden="true" />
+                <span className={styles.barre} aria-hidden="true" />
+                <span className={styles.barre} aria-hidden="true" />
               </button>
               <button type="button" className={styles.lang} onClick={toggleLang}>
                 {lang === "fr" ? "English" : "Français"}
@@ -348,10 +468,131 @@ export default function PortfolioPage() {
           </div>
         </nav>
 
+        {/* Menu plein écran sur mobile et tablette */}
+        <div
+          className={`${styles.overlay} ${
+            menuOpen ? styles.overlayOuvert : ""
+          }`}
+          aria-hidden={!menuOpen}
+          inert={menuOpen ? undefined : true}
+        >
+          <div className={`${styles.container} ${styles.overlayInner}`}>
+            <div className={styles.overlayTop}>
+              <a
+                href="#accueil"
+                className={styles.logo}
+                onClick={goTo("accueil")}
+                aria-label="Plachiki Benali, accueil"
+              >
+                <span className={styles.logoPastille}>P</span>
+              </a>
+              <div className={styles.overlayActions}>
+                <button
+                  type="button"
+                  className={styles.overlayPilule}
+                  onClick={toggleLang}
+                >
+                  <IconeLangue />
+                  {lang === "fr" ? "FR" : "EN"}
+                </button>
+                <button
+                  type="button"
+                  className={styles.overlayPilule}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Menu
+                  <IconeFermer />
+                </button>
+              </div>
+            </div>
+
+            <nav className={styles.overlayNav} aria-label="Menu mobile">
+              <div className={styles.overlayCol}>
+                {MENU.filter((m) => COL_GAUCHE.includes(m.id)).map((m) => (
+                  <Fragment key={m.id}>
+                    {m.children ? (
+                      <>
+                        <a
+                          href={`#${m.children[0].id}`}
+                          onClick={goTo(m.children[0].id)}
+                          className={`${styles.overlayLien} ${
+                            estActif(m.id, m.children) ? styles.overlayIci : ""
+                          }`}
+                        >
+                          <T t={m.label} />
+                        </a>
+                        <div className={styles.overlaySous}>
+                          {m.children.map((c) => (
+                            <a
+                              key={c.id}
+                              href={`#${c.id}`}
+                              onClick={goTo(c.id)}
+                              className={
+                                active === c.id ? styles.overlayIci : undefined
+                              }
+                            >
+                              <T t={c.label} />
+                            </a>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <a
+                        href={`#${m.id}`}
+                        onClick={goTo(m.id)}
+                        className={`${styles.overlayLien} ${
+                          active === m.id ? styles.overlayIci : ""
+                        }`}
+                      >
+                        <T t={m.label} />
+                      </a>
+                    )}
+                  </Fragment>
+                ))}
+              </div>
+
+              <div className={styles.overlayCol}>
+                {MENU.filter((m) => COL_DROITE.includes(m.id)).map((m) => (
+                  <a
+                    key={m.id}
+                    href={`#${m.id}`}
+                    onClick={goTo(m.id)}
+                    className={`${styles.overlayLien} ${
+                      active === m.id ? styles.overlayIci : ""
+                    }`}
+                  >
+                    <T t={m.label} />
+                  </a>
+                ))}
+                <Link href="/museum" className={styles.overlayLien}>
+                  <T t={{ fr: "Visite 3D", en: "3D tour" }} />
+                </Link>
+                <a
+                  href={`mailto:${CONTACT.email}`}
+                  className={styles.overlayContact}
+                >
+                  <IconeCourriel />
+                  <span>{CONTACT.email}</span>
+                </a>
+                <a
+                  href={`tel:${CONTACT.phone}`}
+                  className={styles.overlayContact}
+                >
+                  <IconeTelephone />
+                  <span>{CONTACT.phoneLabel}</span>
+                </a>
+              </div>
+            </nav>
+
+            <div className={styles.overlayBas}>
+              <span>{CONTACT.social}</span>
+              <span>© {new Date().getFullYear()}</span>
+            </div>
+          </div>
+        </div>
+
         <header id="accueil" data-section className={styles.hero}>
           <div className={styles.heroDeco} aria-hidden="true">
-            <div className={styles.bulle1} />
-            <div className={styles.bulle2} />
             <svg className={styles.doodleEtoile} viewBox="0 0 24 24">
               <path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" />
             </svg>
@@ -378,7 +619,7 @@ export default function PortfolioPage() {
               </p>
               <h1 className={styles.heroTitre}>
                 <span className={styles.heroLigne}>Plachiki</span>
-                <span className={`${styles.heroLigne} ${styles.heroJaune}`}>
+                <span className={`${styles.heroLigne} ${styles.heroAccent}`}>
                   Benali
                 </span>
               </h1>
@@ -387,7 +628,7 @@ export default function PortfolioPage() {
               </p>
               <p className={styles.heroNote}>Prix Kelly Ntep 2024</p>
               <div className={styles.heroActions}>
-                <a href="#apropos" className={styles.btnJaune} onClick={goTo("apropos")}>
+                <a href="#apropos" className={styles.btnPlein} onClick={goTo("apropos")}>
                   <span>
                     <T t={HERO.cta} />
                   </span>
@@ -444,7 +685,7 @@ export default function PortfolioPage() {
             <Title t={s.title} />
             {s.bio ? (
               <div className={styles.bio}>
-                <Figure fig={s.bio.portrait} onOpen={setLight} />
+                <Figure fig={s.bio.portrait} onOpen={setLight} legende={false} />
                 <div>
                   <Blocks blocks={s.bio.blocks} onOpen={setLight} />
                 </div>
@@ -470,7 +711,7 @@ export default function PortfolioPage() {
               {CONTACT.social}
             </p>
             <div className={styles.piedBas}>
-              <span>© {new Date().getFullYear()} Plachiki Benali</span>
+              <span>© {new Date().getFullYear()}</span>
               <Link href="/admin/login">Administration</Link>
             </div>
           </div>
