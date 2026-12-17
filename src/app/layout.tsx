@@ -18,7 +18,7 @@ const literata = Literata({
 
 export const metadata: Metadata = {
   title: "Musée virtuel ONEMA",
-  description: "Parcourez le musée en 3D et découvrez les œuvres exposées.",
+  description: "Explorez le musée en 3D et découvrez les œuvres exposées.",
 };
 
 export default function RootLayout({

@@ -110,12 +110,12 @@ export async function runCamelRunAgent(
   const client = createCamelRunClient();
 
   const environment = await client.beta.environments.create({
-    name: input.environmentName ?? "onema-museum",
+    name: input.environmentName ?? "plachiki-museum",
     config: { type: "cloud" },
   });
 
   const agent = await client.beta.agents.create({
-    name: input.agentName ?? "Onema Museum Assistant",
+    name: input.agentName ?? "Plachiki Museum Assistant",
     model: CAMELRUN_MODEL,
     tools: [{ type: "agent_toolset_20260401" }],
   });

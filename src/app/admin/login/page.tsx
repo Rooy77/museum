@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -10,8 +11,9 @@ import {
 import { getFirebase } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
 
-// Facultatif : si défini, seul ce compte Google est accepté (la vraie protection reste les règles Firestore)
-const ADMIN_EMAIL = (process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? "").trim().toLowerCase();
+const ADMIN_EMAIL = (process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? "")
+  .trim()
+  .toLowerCase();
 
 function GoogleLogo() {
   return (
@@ -40,16 +42,21 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
+
   const router = useRouter();
 
-  // Déjà connecté : on va directement au tableau de bord
   useEffect(() => {
     const { auth } = getFirebase();
-    const unsub = onAuthStateChanged(auth, (user) => {
-      if (user) router.replace("/admin/dashboard");
-      else setChecking(false);
+
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        router.replace("/admin/dashboard");
+      } else {
+        setChecking(false);
+      }
     });
-    return unsub;
+
+    return unsubscribe;
   }, [router]);
 
   const handleGoogle = async () => {
@@ -59,28 +66,43 @@ export default function LoginPage() {
     try {
       const { auth } = getFirebase();
       const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" }); // laisse choisir le compte
+
+      provider.setCustomParameters({
+        prompt: "select_account",
+      });
 
       const result = await signInWithPopup(auth, provider);
-      const mail = (result.user.email ?? "").toLowerCase();
+      const mail = (result.user.email ?? "").trim().toLowerCase();
 
       if (ADMIN_EMAIL && mail !== ADMIN_EMAIL) {
         await signOut(auth);
-        setError("Ce compte Google n'a pas accès à l'administration.");
+        setError(
+          "Ce compte Google n'a pas accès à l'administration."
+        );
         return;
       }
 
       router.replace("/admin/dashboard");
     } catch (err) {
       const code = (err as { code?: string }).code;
-      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
-        // fenêtre fermée : rien à signaler
+
+      if (
+        code === "auth/popup-closed-by-user" ||
+        code === "auth/cancelled-popup-request"
+      ) {
+        // L'utilisateur a fermé la fenêtre.
       } else if (code === "auth/popup-blocked") {
-        setError("Le navigateur a bloqué la fenêtre Google. Autorise les pop-ups pour ce site, puis réessaie.");
+        setError(
+          "Le navigateur a bloqué la fenêtre Google. Autorise les pop-ups puis réessaie."
+        );
       } else if (code === "auth/unauthorized-domain") {
-        setError("Ce domaine n'est pas autorisé dans Firebase (Authentication, Paramètres, Domaines autorisés).");
+        setError(
+          "Ce domaine n'est pas autorisé dans Firebase Authentication."
+        );
       } else if (code === "auth/operation-not-allowed") {
-        setError("La connexion Google n'est pas activée dans Firebase.");
+        setError(
+          "La connexion Google n'est pas activée dans Firebase."
+        );
       } else if (code === "auth/network-request-failed") {
         setError("Problème de connexion. Vérifie ton réseau.");
       } else {
@@ -91,44 +113,59 @@ export default function LoginPage() {
     }
   };
 
+  if (checking) {
+    return (
+      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center">
+        <div className="text-sm text-zinc-500">
+          Vérification de la connexion...
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-zinc-900 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-[#FAFAFA] text-zinc-900 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-2xl border border-zinc-200/70 p-8 shadow-2xs">
         <div className="mb-8">
           <div className="w-10 h-10 bg-zinc-950 rounded-xl flex items-center justify-center text-white font-serif font-bold text-lg shadow-xs mb-4">
-            O
+            P
           </div>
+
           <span className="text-[11px] text-zinc-400 tracking-widest uppercase">
-            ONEMA · Museum Admin
+            Plachiki · Museum Admin
           </span>
+
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950">
             Administration
           </h1>
+
           <p className="mt-1 text-sm text-zinc-500">
             Connecte-toi avec ton compte Google
           </p>
         </div>
 
-        {checking ? (
-          <p className="text-sm text-zinc-400">Vérification…</p>
-        ) : (
-          <div className="space-y-4">
-            {error && (
-              <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>
-            )}
+        <div className="space-y-4">
+          {error && (
+            <p className="rounded-xl bg-red-50 px-3 py-3 text-sm text-red-600">
+              {error}
+            </p>
+          )}
 
-            <button
-              type="button"
-              onClick={handleGoogle}
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-900 shadow-xs transition hover:bg-zinc-50 disabled:opacity-50"
-            >
-              <GoogleLogo />
-              {loading ? "Connexion…" : "Continuer avec Google"}
-            </button>
-          </div>
-        )}
+          <button
+            type="button"
+            onClick={handleGoogle}
+            disabled={loading}
+            className="w-full flex items-center justify-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-zinc-900 shadow-xs transition hover:bg-zinc-50 disabled:opacity-50"
+          >
+            <GoogleLogo />
+            {loading ? "Connexion en cours..." : "Continuer avec Google"}
+          </button>
+        </div>
+
+        <p className="mt-6 text-center text-xs text-zinc-400">
+          Accès réservé à l'administration du musée.
+        </p>
       </div>
-    </div>
+    </main>
   );
 }

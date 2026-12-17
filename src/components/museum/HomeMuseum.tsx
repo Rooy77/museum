@@ -31,7 +31,7 @@ export default function HomeMuseum() {
             </div>
             <div>
               <span className="font-semibold text-sm tracking-tight block leading-none">
-                ONEMA
+                Plachiki
               </span>
               <span className="text-[11px] text-zinc-400 tracking-widest uppercase">
                 Museum
@@ -70,7 +70,7 @@ export default function HomeMuseum() {
             </h1>
 
             <p className="mt-6 max-w-xl text-base md:text-lg text-zinc-500 leading-relaxed">
-              L&apos;ONEMA Museum vous ouvre ses salles en trois dimensions.
+              Le musée de Plachiki vous ouvre ses salles en trois dimensions.
               Flânez, observez les œuvres de près et laissez-vous guider.
             </p>
 
@@ -136,7 +136,7 @@ export default function HomeMuseum() {
       {/* Footer */}
       <footer className="border-t border-zinc-200/70">
         <div className="max-w-6xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-400">
-          <span>© 2026 ONEMA Museum</span>
+          <span>© 2026 Plachiki</span>
           <span>Musée virtuel · Visite en 3D</span>
         </div>
       </footer>

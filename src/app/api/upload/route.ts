@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
       cloudinary.uploader
         .upload_stream(
           {
-            folder: "onema-museum/artworks",
+            folder: "plachiki-museum/artworks",
             transformation: [{ quality: "auto", fetch_format: "auto" }],
           },
           (error, result) => {
