@@ -18,7 +18,7 @@
   min-height: 100svh;
   background: var(--sable);
   color: var(--encre);
-  font: 400 17px/1.65 var(--font-poppins), system-ui, sans-serif;
+  font: 400 17px/1.65 var(--font-aminute), system-ui, sans-serif;
   overflow-x: clip;
 }
 .root,
@@ -108,7 +108,7 @@
   border-radius: 0.75rem;
   background: var(--primaire);
   color: var(--safran);
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-aminute), system-ui, sans-serif;
   font-weight: 700;
   font-size: 1.15rem;
   line-height: 1;
@@ -349,7 +349,7 @@
   min-width: 0;
 }
 .overlayLien {
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-aminute), system-ui, sans-serif;
   font-weight: 600;
   font-size: clamp(1.45rem, 6.5vw, 2rem);
   line-height: 1.1;
@@ -394,7 +394,7 @@
   align-items: center;
   gap: 0.55rem;
   max-width: 100%;
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-aminute), system-ui, sans-serif;
   font-weight: 500;
   font-size: clamp(0.84rem, 3.6vw, 1.3rem);
   line-height: 1.25;
@@ -538,7 +538,7 @@
     position: absolute;
     left: 44%;
     bottom: 1.5rem;
-    font-family: var(--font-outfit), system-ui, sans-serif;
+    font-family: var(--font-aminute), system-ui, sans-serif;
     font-size: 6rem;
     line-height: 1;
     color: var(--primaire);
@@ -605,7 +605,7 @@
 }
 .heroTitre {
   margin: 0;
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-aminute), system-ui, sans-serif;
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 0.98;
@@ -757,7 +757,7 @@
   left: 1.5rem;
   background: var(--rose);
   color: var(--encre);
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-aminute), system-ui, sans-serif;
   font-weight: 600;
   font-size: 0.85rem;
   line-height: 1;
@@ -780,7 +780,7 @@
   animation: defile 30s linear infinite;
 }
 .ruban b {
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-aminute), system-ui, sans-serif;
   font-weight: 600;
   font-size: 1.75rem;
   margin: 0 1rem;
@@ -819,7 +819,7 @@
 .titre {
   margin: 0 0 2.5rem;
   line-height: 1.02;
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-aminute), system-ui, sans-serif;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -844,7 +844,7 @@
 }
 .section h3 {
   margin: 2.5rem 0 0.6rem;
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-aminute), system-ui, sans-serif;
   font-weight: 600;
   font-size: 1.45rem;
   line-height: 1.2;
@@ -901,7 +901,7 @@
   align-items: center;
   gap: 0.55rem;
   padding-top: 0.7rem;
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-aminute), system-ui, sans-serif;
   font-size: 0.92rem;
   font-weight: 500;
   line-height: 1.3;

@@ -62,7 +62,7 @@ export default function HeroWall() {
           {FRAMES.map((frame, i) => (
             <div
               key={i}
-              className={`hang shrink-0 bg-frame p-[5px] sm:p-[7px] shadow-[0_18px_28px_-18px_rgba(16,26,46,0.5)] ${
+              className={`hang shrink-0 bg-frame p-[5px] sm:p-[7px] shadow-[0_18px_28px_-18px_rgba(18,36,29,0.35)] ${
                 i >= 3 ? "hidden sm:block" : ""
               }`}
               style={{ width: frame.width, animationDelay: `${i * 110}ms` }}
@@ -96,7 +96,7 @@ export default function HeroWall() {
           </p>
           <Link
             href="/museum"
-            className="mt-4 inline-block bg-cobalt text-label font-display font-semibold px-5 py-2.5 rounded-[3px] hover:bg-ink transition-colors"
+            className="mt-4 inline-block bg-primaire text-sable font-display font-semibold px-5 py-2.5 rounded-[3px] hover:bg-ink transition-colors"
           >
             Entrer dans le musée
           </Link>

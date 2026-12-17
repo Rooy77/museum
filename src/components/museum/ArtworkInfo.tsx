@@ -122,7 +122,7 @@ export default function ArtworkInfo() {
             <button
               onClick={close}
               autoFocus
-              className="mt-5 bg-ink text-label font-display font-semibold px-4 py-2 rounded-[3px] hover:bg-cobalt transition-colors"
+              className="mt-5 bg-ink text-label font-display font-semibold px-4 py-2 rounded-[3px] hover:bg-primaire transition-colors"
             >
               Fermer
             </button>
@@ -185,7 +185,7 @@ export default function ArtworkInfo() {
                       aria-current={i === index}
                       className={`shrink-0 transition-opacity ${
                         i === index
-                          ? "ring-2 ring-cobalt ring-offset-2 ring-offset-ink"
+                          ? "ring-2 ring-safran ring-offset-2 ring-offset-ink"
                           : "opacity-55 hover:opacity-100"
                       }`}
                     >

@@ -115,8 +115,8 @@ export default function LoginPage() {
 
   if (checking) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center">
-        <div className="text-sm text-zinc-500">
+      <div className="min-h-screen bg-[#f7f4ea] flex items-center justify-center">
+        <div className="text-sm text-[#5f726a]">
           Vérification de la connexion...
         </div>
       </div>
@@ -124,22 +124,22 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FAFAFA] text-zinc-900 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-2xl border border-zinc-200/70 p-8 shadow-2xs">
+    <main className="min-h-screen bg-[#f7f4ea] text-[#12241d] flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-[#fffdf6] rounded-2xl border border-[#e4e0d2]/70 p-8 shadow-2xs">
         <div className="mb-8">
-          <div className="w-10 h-10 bg-zinc-950 rounded-xl flex items-center justify-center text-white font-serif font-bold text-lg shadow-xs mb-4">
+          <div className="w-10 h-10 bg-[#0d3b32] rounded-xl flex items-center justify-center text-white font-serif font-bold text-lg shadow-xs mb-4">
             P
           </div>
 
-          <span className="text-[11px] text-zinc-400 tracking-widest uppercase">
+          <span className="text-[11px] text-[#7b8b84] tracking-widest uppercase">
             Plachiki · Museum Admin
           </span>
 
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#12241d]">
             Administration
           </h1>
 
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-[#5f726a]">
             Connecte-toi avec ton compte Google
           </p>
         </div>
@@ -155,14 +155,14 @@ export default function LoginPage() {
             type="button"
             onClick={handleGoogle}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-zinc-900 shadow-xs transition hover:bg-zinc-50 disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-3 rounded-xl border border-[#e4e0d2] bg-[#fffdf6] px-4 py-3 text-sm font-medium text-[#12241d] shadow-xs transition hover:bg-[#f7f4ea] disabled:opacity-50"
           >
             <GoogleLogo />
             {loading ? "Connexion en cours..." : "Continuer avec Google"}
           </button>
         </div>
 
-        <p className="mt-6 text-center text-xs text-zinc-400">
+        <p className="mt-6 text-center text-xs text-[#7b8b84]">
           Accès réservé à l'administration du musée.
         </p>
       </div>

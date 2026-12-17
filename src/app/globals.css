@@ -1,27 +1,33 @@
 @import "tailwindcss";
 
-/* Palette du site public (l'admin garde les gris Tailwind) */
+/* Palette du site public : crème, encre verte et vert foncé */
 @theme {
-  --color-wall: #e9ebe8;   /* enduit de la salle, blanc froid */
-  --color-ink: #101a2e;    /* texte et fond de visionneuse */
-  --color-frame: #1c1917;  /* bois noir des cadres */
-  --color-cobalt: #2740d6; /* le bleu des tableaux, seul accent */
-  --color-label: #f7f7f4;  /* papier des cartels */
-  --color-smoke: #5c6370;  /* texte secondaire */
+  --color-wall: #f7f4ea;   /* fond crème du musée */
+  --color-ink: #12241d;    /* texte et fond de visionneuse */
+  --color-frame: #12241d;  /* cadres sombres */
+  --color-primaire: #0d3b32; /* vert foncé, accent principal */
+  --color-sable: #f7f4ea;  /* texte clair sur fond vert foncé */
+  --color-safran: #f6d01c; /* jaune, accent secondaire */
+  --color-label: #fffdf6;  /* papier des cartels */
+  --color-smoke: #5f726a;  /* texte secondaire */
 }
 
 @theme inline {
-  --font-display: var(--font-bricolage), system-ui, sans-serif;
-  --font-text: var(--font-literata), Georgia, serif;
+  /* Aminute est la police unique : site public et admin */
+  --font-display: var(--font-aminute), system-ui, sans-serif;
+  --font-text: var(--font-aminute), system-ui, sans-serif;
+  --font-sans: var(--font-aminute), system-ui, sans-serif;
+  --font-serif: var(--font-aminute), system-ui, sans-serif;
+  --font-mono: var(--font-aminute), system-ui, sans-serif;
 }
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-aminute), system-ui, sans-serif;
 }
 
 /* Focus clavier visible, uniquement sur le site public */
 .site :focus-visible {
-  outline: 2px solid var(--color-cobalt);
+  outline: 2px solid var(--color-primaire);
   outline-offset: 2px;
 }
 

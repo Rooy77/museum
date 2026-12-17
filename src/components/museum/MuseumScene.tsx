@@ -24,7 +24,7 @@ export default function MuseumScene() {
   return (
     <div className="site relative w-screen h-screen bg-wall">
       <Canvas camera={{ fov: 70, position: [0, 7, 11] }}>
-        <color attach="background" args={["#e9ebe8"]} />
+        <color attach="background" args={["#f7f4ea"]} />
         <ambientLight intensity={0.8} />
         <directionalLight position={[5, 8, 5]} intensity={1} />
         <Environment preset="apartment" />
@@ -37,7 +37,7 @@ export default function MuseumScene() {
       <div className="absolute top-4 left-4 flex items-stretch gap-2">
         <Link
           href="/"
-          className="flex items-center bg-label border border-ink/15 rounded-[3px] px-3 font-display font-extrabold tracking-tight text-ink hover:text-cobalt transition-colors"
+          className="flex items-center bg-label border border-ink/15 rounded-[3px] px-3 font-display font-extrabold tracking-tight text-ink hover:text-primaire transition-colors"
         >
           Plachiki
         </Link>

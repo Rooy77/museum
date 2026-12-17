@@ -10,7 +10,6 @@ import {
 } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Outfit, Poppins } from "next/font/google";
 import styles from "./portfolio.module.css";
 import {
   CONTACT,
@@ -21,20 +20,6 @@ import {
   type Fig,
   type L,
 } from "@/data/portfolio";
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-poppins",
-  display: "swap",
-});
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-outfit",
-  display: "swap",
-});
 
 type Lang = "fr" | "en";
 const LangContext = createContext<Lang>("fr");
@@ -373,7 +358,7 @@ export default function PortfolioPage() {
   return (
     <LangContext.Provider value={lang}>
       <div
-        className={`${styles.root} ${poppins.variable} ${outfit.variable} ${
+        className={`${styles.root} ${
           unlocked ? "" : styles.verrou
         }`}
       >
