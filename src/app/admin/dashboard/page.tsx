@@ -105,12 +105,12 @@ export default function DashboardPage() {
     <AdminShell>
       <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#fffdf6] border border-[#e4e0d2]/80 text-xs text-[#5f726a] mb-3 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-[#2aa692]" />
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#fffdf6] text-xs text-[#5f726a] mb-3">
+            <span className="w-2 h-2 rounded-full bg-[#f6a8c6]" />
             <span>Administration</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-[#12241d]">
-            Vue d&apos;ensemble
+           Hello 👋 Plachiki
           </h1>
           <p className="mt-1 text-sm text-[#5f726a]">
             Voici l&apos;état du musée aujourd&apos;hui
@@ -119,7 +119,7 @@ export default function DashboardPage() {
 
         <Link
           href="/admin/artworks"
-          className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 rounded-xl hover:bg-[#12241d] transition shadow-xs self-start sm:self-auto"
+          className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 rounded-full hover:bg-[#12241d] transition shadow-xs self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           Ajouter une œuvre
@@ -133,10 +133,10 @@ export default function DashboardPage() {
           return (
             <div
               key={card.label}
-              className="rounded-2xl bg-[#fffdf6] p-6 border border-[#e4e0d2]/70 shadow-2xs"
+              className="rounded-2xl bg-[#fffdf6] p-6"
             >
               <div className="mb-4 flex items-center justify-between">
-                <p className="text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                <p className="text-[18px] font-light text-[#7b8b84]">
                   {card.label}
                 </p>
                 <span
@@ -146,11 +146,11 @@ export default function DashboardPage() {
                 </span>
               </div>
 
-              <p className="text-3xl font-semibold tracking-tight text-[#12241d]">
+              <p className="text-4xl font-bold tracking-tight text-[#12241d]">
                 {card.value}
               </p>
 
-              <p className="mt-2 text-xs text-[#7b8b84]">{card.subtitle}</p>
+              <p className="mt-2 text-xs font-light text-[#7b8b84]">{card.subtitle}</p>
             </div>
           );
         })}
@@ -158,23 +158,23 @@ export default function DashboardPage() {
 
       {/* Actions et progression */}
       <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="rounded-2xl bg-[#fffdf6] p-6 border border-[#e4e0d2]/70 shadow-2xs lg:col-span-2">
-          <h2 className="mb-5 text-sm font-semibold text-[#12241d]">
+        <div className="rounded-2xl bg-[#fffdf6] p-6 lg:col-span-2">
+          <h2 className="mb-5 text-[18px] font-thin text-[#12241d]">
             Actions rapides
           </h2>
 
           <div className="flex flex-wrap gap-3">
             <Link
               href="/admin/artworks"
-              className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 rounded-xl hover:bg-[#12241d] transition shadow-xs"
+              className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-light px-4 py-2.5 rounded-full hover:bg-[#12241d] transition shadow-xs"
             >
               <Plus className="w-4 h-4" />
-              Ajouter une œuvre
+              Ajouter une Oeuvre
             </Link>
 
             <Link
               href="/admin/galleries"
-              className="inline-flex items-center gap-2 bg-[#fffdf6] px-4 py-2.5 text-sm font-medium text-[#3f534b] border border-[#e4e0d2] rounded-xl transition hover:bg-[#f7f4ea]"
+              className="inline-flex items-center gap-2 bg-[#fffdf6] border border-[#e4e0d2] px-4 py-2.5 text-sm font-light text-[#3f534b] rounded-full transition hover:bg-[#f7f4ea]"
             >
               <Plus className="w-4 h-4" />
               Ajouter une galerie
@@ -197,7 +197,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Accès rapide */}
-        <div className="rounded-2xl bg-[#fffdf6] p-6 border border-[#e4e0d2]/70 shadow-2xs">
+        <div className="rounded-2xl bg-[#fffdf6] p-6">
           <h2 className="mb-4 text-sm font-semibold text-[#12241d]">
             Accès rapide
           </h2>
