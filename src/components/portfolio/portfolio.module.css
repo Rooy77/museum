@@ -954,17 +954,19 @@
   color: var(--blanc);
 }
 
-/* Bande dessinée : couverture avec le numéro 01 seulement */
+/* Bande dessinée : toutes les couvertures sur une rangée horizontale */
+.bdRangee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
 .caseFig {
+  flex: 1 1 16rem;
   max-width: 22rem;
 }
 .caseFig figcaption {
   padding-top: 0.75rem;
-}
-.caseFig .legendeNum {
-  min-width: 2.3rem;
-  padding: 0.3rem 0.6rem;
-  font-size: 0.8rem;
 }
 
 /* Actualité : tuiles façon « temps forts » */
@@ -1091,9 +1093,23 @@
   color: var(--encre);
 }
 .actuPiluleNum {
+  font-weight: 700;
+}
+.actuTagSafran {
   background: var(--safran);
   color: var(--primaire);
-  font-weight: 700;
+}
+.actuTagRose {
+  background: var(--rose);
+  color: var(--encre);
+}
+.actuTagMenthe {
+  background: var(--menthe);
+  color: var(--encre);
+}
+.actuTagEmeraude {
+  background: var(--emeraude);
+  color: var(--blanc);
 }
 .actuTitre {
   font-family: var(--font-aminute), system-ui, sans-serif;
@@ -1102,6 +1118,17 @@
   line-height: 1.12;
   color: var(--blanc);
   text-wrap: balance;
+  text-decoration: underline transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.12em;
+  transition:
+    color 0.3s ease,
+    text-decoration-color 0.3s ease;
+}
+.actuTuile:hover .actuTitre,
+.actuTuile:focus-visible .actuTitre {
+  color: var(--safran);
+  text-decoration-color: var(--safran);
 }
 .actuGrande .actuTitre {
   font-size: clamp(1.75rem, 3.2vw, 2.75rem);
@@ -1113,6 +1140,42 @@
 }
 
 /* Modale : fiche d’une œuvre ou d’une actualité */
+@keyframes modalFondIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes modalFondOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes modalCarteIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes modalCarteOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
 .modalFond {
   position: fixed;
   inset: 0;
@@ -1123,17 +1186,37 @@
   background: rgba(7, 28, 24, 0.82);
   backdrop-filter: blur(6px);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  animation: modalFondIn 0.28s ease both;
+}
+.modalFond::-webkit-scrollbar {
+  display: none;
 }
 .modalCarte {
   position: relative;
   width: min(100%, 56rem);
   max-height: 92vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   padding: 1.5rem;
   border-radius: 1.75rem;
   background: var(--sable-clair);
   color: var(--encre);
   box-shadow: 0 40px 70px -30px rgba(0, 0, 0, 0.6);
+  animation: modalCarteIn 0.4s var(--ease-out-expo) both;
+}
+.modalCarte::-webkit-scrollbar {
+  display: none;
+}
+.modalFermeture {
+  animation: modalFondOut 0.22s ease both;
+  pointer-events: none;
+}
+.modalFermeture .modalCarte {
+  animation: modalCarteOut 0.22s ease both;
 }
 @media (min-width: 768px) {
   .modalCarte {

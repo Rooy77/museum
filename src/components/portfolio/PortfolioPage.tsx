@@ -159,30 +159,62 @@ type Modale =
   | { kind: "case"; figs: Fig[]; desc: L }
   | { kind: "actu"; title: L; desc?: L; figs: Fig[]; video?: string };
 
-// Bande dessinée : une seule couverture, avec le numéro 01 ; le clic ouvre la fiche
-function FigureCase({
-  fig,
+// Bande dessinée : toutes les couvertures sur une seule rangée horizontale
+type BdItem = { title: L; figs: Fig[]; desc?: L };
+
+function groupesBd(blocks: Block[]): BdItem[] {
+  const items: BdItem[] = [];
+  for (const b of blocks) {
+    if (b.t === "h3") items.push({ title: b.text, figs: [] });
+    else if (!items.length) continue;
+    else if (b.t === "wall") items[items.length - 1].figs.push(...b.figs);
+    else if (b.t === "case") {
+      const it = items[items.length - 1];
+      it.figs.push(...b.figs);
+      it.desc = b.desc;
+    }
+  }
+  return items;
+}
+
+function BandeDessinee({
+  blocks,
   onOpen,
+  onOpenCase,
 }: {
-  fig: Fig;
-  onOpen: () => void;
+  blocks: Block[];
+  onOpen: (fig: Fig) => void;
+  onOpenCase: (m: Modale) => void;
 }) {
+  const lang = useLang();
+  const items = groupesBd(blocks);
   return (
-    <figure className={`${styles.oeuvre} ${styles.caseFig}`}>
-      <Image
-        src={fig.src}
-        alt={fig.alt}
-        width={fig.w}
-        height={fig.h}
-        sizes="(min-width: 1100px) 340px, (min-width: 700px) 33vw, 100vw"
-        tabIndex={0}
-        onClick={onOpen}
-        onKeyDown={(e) => e.key === "Enter" && onOpen()}
-      />
-      <figcaption className={styles.legende}>
-        <span className={styles.legendeNum}>01</span>
-      </figcaption>
-    </figure>
+    <div className={styles.bdRangee}>
+      {items.map((it, i) => {
+        const fig = it.figs[0];
+        if (!fig) return null;
+        const ouvrir = it.desc
+          ? () => onOpenCase({ kind: "case", figs: it.figs, desc: it.desc! })
+          : () => onOpen(fig);
+        return (
+          <figure className={`${styles.oeuvre} ${styles.caseFig}`} key={i}>
+            <Image
+              src={fig.src}
+              alt={fig.alt}
+              width={fig.w}
+              height={fig.h}
+              sizes="(min-width: 1100px) 340px, (min-width: 700px) 33vw, 100vw"
+              tabIndex={0}
+              onClick={ouvrir}
+              onKeyDown={(e) => e.key === "Enter" && ouvrir()}
+            />
+            <figcaption className={styles.legende}>
+              <span className={styles.legendeTexte}>{it.title[lang]}</span>
+            </figcaption>
+          </figure>
+        );
+      })}
+    </div>
   );
 }
 
@@ -227,12 +259,23 @@ function Blocks({
           case "case":
             return (
               <div className={styles.mur} key={i}>
-                <FigureCase
-                  fig={b.figs[0]}
-                  onOpen={() =>
-                    onOpenCase({ kind: "case", figs: b.figs, desc: b.desc })
-                  }
-                />
+                <figure className={`${styles.oeuvre} ${styles.caseFig}`}>
+                  <Image
+                    src={b.figs[0].src}
+                    alt={b.figs[0].alt}
+                    width={b.figs[0].w}
+                    height={b.figs[0].h}
+                    sizes="(min-width: 1100px) 340px, 100vw"
+                    tabIndex={0}
+                    onClick={() =>
+                      onOpenCase({ kind: "case", figs: b.figs, desc: b.desc })
+                    }
+                    onKeyDown={(e) =>
+                      e.key === "Enter" &&
+                      onOpenCase({ kind: "case", figs: b.figs, desc: b.desc })
+                    }
+                  />
+                </figure>
               </div>
             );
           case "video":
@@ -247,6 +290,16 @@ function Blocks({
 
 // Actualité : les blocs sont regroupés en événements, façon « temps forts »
 type Evenement = { title: L; desc?: L; figs: Fig[]; video?: string };
+
+// Mot-clé et couleur propre à chaque actualité
+const ACTU_TAGS: { label: L; cls: string }[] = [
+  { label: { fr: "Solidarité", en: "Solidarity" }, cls: "actuTagRose" },
+  { label: { fr: "Livre", en: "Books" }, cls: "actuTagSafran" },
+  { label: { fr: "Rencontre", en: "Talk" }, cls: "actuTagMenthe" },
+  { label: { fr: "Atelier", en: "Workshop" }, cls: "actuTagEmeraude" },
+  { label: { fr: "Live", en: "Live" }, cls: "actuTagSafran" },
+  { label: { fr: "Dédicace", en: "Signing" }, cls: "actuTagRose" },
+];
 
 function groupesActualite(blocks: Block[]): Evenement[] {
   const evs: Evenement[] = [];
@@ -273,6 +326,7 @@ function Actualites({
     <div className={styles.actuGrille}>
       {evs.map((ev, i) => {
         const img = ev.figs[0];
+        const tag = ACTU_TAGS[i % ACTU_TAGS.length];
         return (
           <button
             type="button"
@@ -300,14 +354,11 @@ function Actualites({
                 <span className={styles.actuPiluleClair}>
                   {lang === "fr" ? "Actualité" : "News"}
                 </span>
-                <span className={styles.actuPiluleNum}>
-                  {String(i + 1).padStart(2, "0")}
+                <span className={`${styles.actuPiluleNum} ${styles[tag.cls]}`}>
+                  <T t={tag.label} />
                 </span>
               </span>
               <span className={styles.actuTitre}>{ev.title[lang]}</span>
-              {ev.desc && (
-                <span className={styles.actuTexte}>{ev.desc[lang]}</span>
-              )}
             </span>
           </button>
         );
@@ -353,6 +404,7 @@ export default function PortfolioPage() {
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [light, setLight] = useState<Fig | null>(null);
   const [modale, setModale] = useState<Modale | null>(null);
+  const [modaleFermeture, setModaleFermeture] = useState(false);
   // Au départ, seul le hero est visible et la page ne défile pas
   const [unlocked, setUnlocked] = useState(false);
   const [surHero, setSurHero] = useState(true);
@@ -440,7 +492,7 @@ export default function PortfolioPage() {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setModale(null);
+      if (e.key === "Escape") setModaleFermeture(true);
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -448,6 +500,16 @@ export default function PortfolioPage() {
       window.removeEventListener("keydown", onKey);
     };
   }, [modale]);
+
+  // Fermeture animée : on retire la modale après la fin de l’animation
+  useEffect(() => {
+    if (!modale || !modaleFermeture) return;
+    const t = window.setTimeout(() => {
+      setModale(null);
+      setModaleFermeture(false);
+    }, 230);
+    return () => window.clearTimeout(t);
+  }, [modale, modaleFermeture]);
 
   // Visionneuse
   useEffect(() => {
@@ -801,6 +863,12 @@ export default function PortfolioPage() {
             <Title t={s.title} />
             {s.id === "actualite" ? (
               <Actualites blocks={s.blocks} onOpen={setModale} />
+            ) : s.id === "bd" ? (
+              <BandeDessinee
+                blocks={s.blocks}
+                onOpen={setLight}
+                onOpenCase={setModale}
+              />
             ) : s.bio ? (
               <div className={styles.bio}>
                 <Figure fig={s.bio.portrait} onOpen={setLight} legende={false} />
@@ -862,13 +930,15 @@ export default function PortfolioPage() {
 
         {modale && (
           <div
-            className={styles.modalFond}
+            className={`${styles.modalFond} ${
+              modaleFermeture ? styles.modalFermeture : ""
+            }`}
             role="dialog"
             aria-modal="true"
             aria-label={
               modale.kind === "actu" ? modale.title[lang] : "Fiche de l’œuvre"
             }
-            onClick={() => setModale(null)}
+            onClick={() => setModaleFermeture(true)}
           >
             <div
               className={styles.modalCarte}
@@ -877,7 +947,7 @@ export default function PortfolioPage() {
               <button
                 type="button"
                 className={styles.modalFermer}
-                onClick={() => setModale(null)}
+                onClick={() => setModaleFermeture(true)}
                 aria-label="Fermer"
               >
                 <IconeFermer />
