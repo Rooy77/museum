@@ -1,19 +1,13 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Literata } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-// Titres, marque, interface : une grotesque à fort caractère
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-bricolage",
+// Police unique du site et de l'admin : Aminute (fichier local)
+const aminute = localFont({
+  src: "./fonts/Aminute.ttf",
+  variable: "--font-aminute",
   display: "swap",
-});
-
-// Textes de lecture (cartels, descriptions) : une serif de lecture
-const literata = Literata({
-  subsets: ["latin"],
-  variable: "--font-literata",
-  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -27,7 +21,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className={`${bricolage.variable} ${literata.variable}`}>
+    <html lang="fr" className={aminute.variable}>
       <body className="antialiased">{children}</body>
     </html>
   );

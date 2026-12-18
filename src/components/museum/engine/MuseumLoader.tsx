@@ -10,7 +10,7 @@ import {
   type TeleportPoint,
 } from "@/stores/museum-store";
 
-const MODEL_PATH = "/models/museum-blende.glb";
+const MODEL_PATH = "/models/museum.glb";
 
 export default function MuseumLoader() {
   const { scene } = useGLTF(MODEL_PATH);

@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { onAuthStateChanged, signOut, type User } from "firebase/auth";
+import {
+  onAuthStateChanged,
+  signOut,
+  updateProfile,
+  type User,
+} from "firebase/auth";
 import { getFirebase } from "@/lib/firebase";
 import {
   LayoutDashboard,
@@ -13,6 +18,9 @@ import {
   LogOut,
   Menu,
   X,
+  Settings,
+  ChevronLeft,
+  Check,
 } from "lucide-react";
 
 const NAV = [
@@ -30,6 +38,12 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     "loading",
   );
   const [user, setUser] = useState<User | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileView, setProfileView] = useState<"menu" | "settings">("menu");
+  const [nameInput, setNameInput] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [profileMessage, setProfileMessage] = useState<string | null>(null);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
@@ -63,9 +77,47 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     }
   };
 
+  const openProfile = () => {
+    setNameInput(user?.displayName || "");
+    setProfileView("menu");
+    setProfileMessage(null);
+    setProfileError(null);
+    setProfileOpen(true);
+  };
+
+  const closeProfile = () => {
+    if (saving) return;
+    setProfileOpen(false);
+  };
+
+  const handleSaveProfile = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setProfileMessage(null);
+    setProfileError(null);
+
+    const newName = nameInput.trim();
+    if (!newName) {
+      setProfileError("Le nom ne peut pas être vide.");
+      return;
+    }
+    if (!user) return;
+
+    setSaving(true);
+    try {
+      await updateProfile(user, { displayName: newName });
+      setUser({ ...user, displayName: newName } as User);
+      setProfileMessage("Profil mis à jour.");
+    } catch (error) {
+      console.error("Erreur mise à jour du profil :", error);
+      setProfileError("Impossible de mettre à jour le profil.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (status !== "authed") {
     return (
-      <div className="min-h-screen bg-[#FAFAFA] text-zinc-500 flex items-center justify-center p-6 text-sm">
+      <div className="min-h-screen bg-[#f7f4ea] text-[#5f726a] flex items-center justify-center p-6 text-sm">
         {status === "loading"
           ? "Vérification de la connexion..."
           : "Redirection vers la connexion..."}
@@ -77,7 +129,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const initials = displayName.slice(0, 2).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-zinc-900 flex font-sans">
+    <div className="min-h-screen bg-[#f7f4ea] text-[#12241d] flex font-sans">
       {/* Overlay Mobile */}
       {mobileMenuOpen && (
         <div
@@ -88,7 +140,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-zinc-200/80 flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#fffdf6] border-r border-[#e4e0d2]/80 flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -96,21 +148,21 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           {/* Brand Logo */}
           <div className="flex items-center justify-between mb-10">
             <Link href="/admin/dashboard" className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-zinc-950 rounded-xl flex items-center justify-center text-white font-serif font-bold text-lg shadow-xs">
+              <div className="w-9 h-9 bg-[#0d3b32] rounded-xl flex items-center justify-center text-white font-serif font-bold text-lg shadow-xs">
                 P
               </div>
               <div>
                 <span className="font-semibold text-sm tracking-tight block leading-none">
                   Plachiki
                 </span>
-                <span className="text-[11px] text-zinc-400 tracking-widest uppercase">
+                <span className="text-[11px] text-[#7b8b84] tracking-widest uppercase">
                   Museum Admin
                 </span>
               </div>
             </Link>
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden p-1.5 text-zinc-400 hover:text-zinc-900"
+              className="lg:hidden p-1.5 text-[#7b8b84] hover:text-[#12241d]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -118,7 +170,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
           {/* Navigation */}
           <div className="space-y-1.5">
-            <p className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider px-3 mb-3">
+            <p className="text-[11px] font-medium text-[#7b8b84] uppercase tracking-wider px-3 mb-3">
               Administration
             </p>
             {NAV.map((item) => {
@@ -132,8 +184,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 group ${
                     active
-                      ? "bg-zinc-950 text-white font-medium shadow-sm"
-                      : "text-zinc-500 hover:bg-zinc-100/80 hover:text-zinc-900"
+                      ? "bg-[#0d3b32] text-white font-medium shadow-sm"
+                      : "text-[#5f726a] hover:bg-[#efece0]/80 hover:text-[#12241d]"
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -141,13 +193,13 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                       className={`w-4 h-4 transition-colors ${
                         active
                           ? "text-white"
-                          : "text-zinc-400 group-hover:text-zinc-900"
+                          : "text-[#7b8b84] group-hover:text-[#12241d]"
                       }`}
                     />
                     <span>{item.label}</span>
                   </div>
                   {active && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#f6d01c]" />
                   )}
                 </Link>
               );
@@ -156,27 +208,25 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </div>
 
         {/* Footer Sidebar */}
-        <div className="p-4 border-t border-zinc-100">
-          <div className="flex items-center gap-3 px-3 py-2.5 mb-2 rounded-xl bg-zinc-50">
-            <div className="w-8 h-8 rounded-full bg-zinc-900 text-white flex items-center justify-center text-xs font-medium">
+        <div className="p-4 border-t border-[#e9e5d8]">
+          <button
+            type="button"
+            onClick={openProfile}
+            aria-label="Ouvrir le profil"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#f7f4ea] hover:bg-[#efece0] transition-colors text-left"
+          >
+            <div className="w-8 h-8 shrink-0 rounded-full bg-[#0d3b32] text-white flex items-center justify-center text-xs font-medium">
               {initials}
             </div>
-            <div className="overflow-hidden">
-              <p className="text-xs font-medium text-zinc-900 truncate">
+            <div className="overflow-hidden flex-1">
+              <p className="text-xs font-medium text-[#12241d] truncate">
                 {displayName}
               </p>
-              <p className="text-[11px] text-zinc-400 truncate">
+              <p className="text-[11px] text-[#7b8b84] truncate">
                 Espace gestion
               </p>
             </div>
-          </div>
-
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-zinc-500 hover:bg-red-50 hover:text-red-600 transition-colors"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Déconnexion</span>
+            <Settings className="w-4 h-4 text-[#7b8b84]" />
           </button>
         </div>
       </aside>
@@ -184,16 +234,16 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       {/* Main Content */}
       <div className="flex-1 lg:ml-64 flex flex-col min-w-0">
         {/* Top Mobile Header */}
-        <header className="lg:hidden bg-white border-b border-zinc-200/80 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
+        <header className="lg:hidden bg-[#fffdf6] border-b border-[#e4e0d2]/80 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 bg-zinc-950 rounded-lg flex items-center justify-center text-white font-serif font-bold text-sm">
-              O
+            <div className="w-7 h-7 bg-[#0d3b32] rounded-lg flex items-center justify-center text-white font-serif font-bold text-sm">
+              P
             </div>
             <span className="font-semibold text-sm">              Plachiki Museum</span>
           </div>
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="p-2 rounded-lg text-zinc-600 hover:bg-zinc-100"
+            className="p-2 rounded-lg text-[#3f534b] hover:bg-[#efece0]"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -203,6 +253,166 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           {children}
         </main>
       </div>
+
+      {/* Modal Profil */}
+      {profileOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4"
+          onClick={closeProfile}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Profil"
+            className="w-full max-w-sm rounded-2xl bg-[#fffdf6] border border-[#e4e0d2] shadow-xl p-6"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {profileView === "menu" ? (
+              <>
+                <div className="flex items-start justify-between mb-5">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 shrink-0 rounded-full bg-[#0d3b32] text-white flex items-center justify-center text-sm font-medium">
+                      {initials}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#12241d] truncate">
+                        {displayName}
+                      </p>
+                      <p className="text-xs text-[#7b8b84] truncate">
+                        {user?.email || "Espace gestion"}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closeProfile}
+                    aria-label="Fermer"
+                    className="p-1.5 rounded-lg text-[#7b8b84] hover:text-[#12241d] hover:bg-[#efece0]"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNameInput(user?.displayName || "");
+                      setProfileMessage(null);
+                      setProfileError(null);
+                      setProfileView("settings");
+                    }}
+                    className="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-[#12241d] bg-[#f7f4ea] hover:bg-[#efece0] transition-colors"
+                  >
+                    <Settings className="w-4 h-4 text-[#5f726a]" />
+                    <span>Paramétrer le profil</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 transition-colors"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Se déconnecter</span>
+                  </button>
+                </div>
+              </>
+            ) : (
+              <form onSubmit={handleSaveProfile}>
+                <div className="flex items-center gap-2 mb-5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileMessage(null);
+                      setProfileError(null);
+                      setProfileView("menu");
+                    }}
+                    aria-label="Retour"
+                    className="p-1.5 rounded-lg text-[#5f726a] hover:text-[#12241d] hover:bg-[#efece0]"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <h2 className="text-sm font-semibold text-[#12241d]">
+                    Paramètres du profil
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={closeProfile}
+                    aria-label="Fermer"
+                    className="ml-auto p-1.5 rounded-lg text-[#7b8b84] hover:text-[#12241d] hover:bg-[#efece0]"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <label
+                      htmlFor="profile-email"
+                      className="block text-xs font-medium text-[#5f726a] mb-1.5"
+                    >
+                      E-mail
+                    </label>
+                    <input
+                      id="profile-email"
+                      type="email"
+                      value={user?.email || ""}
+                      disabled
+                      className="w-full rounded-xl border border-[#e4e0d2] bg-[#f7f4ea] px-3.5 py-2.5 text-sm text-[#5f726a]"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="profile-name"
+                      className="block text-xs font-medium text-[#5f726a] mb-1.5"
+                    >
+                      Nom affiché
+                    </label>
+                    <input
+                      id="profile-name"
+                      type="text"
+                      value={nameInput}
+                      onChange={(event) => setNameInput(event.target.value)}
+                      placeholder="Votre nom"
+                      className="w-full rounded-xl border border-[#e4e0d2] bg-[#fffdf6] px-3.5 py-2.5 text-sm text-[#12241d] outline-none focus:border-[#0d3b32]"
+                    />
+                  </div>
+                </div>
+
+                {profileError && (
+                  <p className="mt-3 text-xs text-red-600">{profileError}</p>
+                )}
+                {profileMessage && (
+                  <p className="mt-3 text-xs text-[#1f8577] flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5" />
+                    {profileMessage}
+                  </p>
+                )}
+
+                <div className="mt-5 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={closeProfile}
+                    disabled={saving}
+                    className="flex-1 rounded-xl border border-[#e4e0d2] px-4 py-2.5 text-sm font-medium text-[#3f534b] hover:bg-[#f7f4ea] transition-colors disabled:opacity-50"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="flex-1 rounded-xl bg-[#0d3b32] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#12241d] transition-colors disabled:opacity-50"
+                  >
+                    {saving ? "Enregistrement..." : "Enregistrer"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

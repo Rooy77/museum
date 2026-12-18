@@ -7,6 +7,7 @@ export type Block =
   | { t: "p"; text: L }
   | { t: "h3"; text: L }
   | { t: "wall"; figs: Fig[] }
+  | { t: "case"; figs: Fig[]; desc: L }
   | { t: "video"; src: string };
 
 export type Section = {
@@ -16,7 +17,13 @@ export type Section = {
   bio?: { portrait: Fig; blocks: Block[] };
 };
 
-export const MENU: { id: string; label: L }[] = [
+export type MenuItem = {
+  id: string;
+  label: L;
+  children?: { id: string; label: L }[];
+};
+
+export const MENU: MenuItem[] = [
   {
     "id": "accueil",
     "label": {
@@ -32,32 +39,41 @@ export const MENU: { id: string; label: L }[] = [
     }
   },
   {
-    "id": "illustration",
+    "id": "oeuvres",
     "label": {
-      "fr": "Illustration",
-      "en": "Illustration"
-    }
-  },
-  {
-    "id": "jeunesse",
-    "label": {
-      "fr": "Albums jeunesse",
-      "en": "Children’s books"
-    }
-  },
-  {
-    "id": "bd",
-    "label": {
-      "fr": "Bande dessinée",
-      "en": "Comics"
-    }
-  },
-  {
-    "id": "peinture",
-    "label": {
-      "fr": "Peinture et fresque",
-      "en": "Painting & murals"
-    }
+      "fr": "Œuvres",
+      "en": "Works"
+    },
+    "children": [
+      {
+        "id": "illustration",
+        "label": {
+          "fr": "Illustration",
+          "en": "Illustration"
+        }
+      },
+      {
+        "id": "jeunesse",
+        "label": {
+          "fr": "Albums jeunesse",
+          "en": "Children’s books"
+        }
+      },
+      {
+        "id": "bd",
+        "label": {
+          "fr": "Bande dessinée",
+          "en": "Comics"
+        }
+      },
+      {
+        "id": "peinture",
+        "label": {
+          "fr": "Peinture et fresque",
+          "en": "Painting & murals"
+        }
+      }
+    ]
   },
   {
     "id": "actualite",
@@ -329,14 +345,11 @@ export const SECTIONS: Section[] = [
         }
       },
       {
-        "t": "p",
-        "text": {
+        "t": "case",
+        "desc": {
           "fr": "Trilogie aux éditions Kryseïs : le Congo d’aujourd’hui sous une forme poétique et profonde.",
           "en": "A trilogy published by Kryseïs: today’s Congo, told with poetry and depth."
-        }
-      },
-      {
-        "t": "wall",
+        },
         "figs": [
           {
             "src": "/portfolio/15-toponi-yo.jpg",
@@ -368,14 +381,11 @@ export const SECTIONS: Section[] = [
         }
       },
       {
-        "t": "p",
-        "text": {
+        "t": "case",
+        "desc": {
           "fr": "Être soi-même : le rêve, l’effort et la dignité.",
           "en": "Being yourself: dreams, effort and dignity."
-        }
-      },
-      {
-        "t": "wall",
+        },
         "figs": [
           {
             "src": "/portfolio/17-noa-tome-1.jpg",

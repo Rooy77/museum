@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -10,15 +9,18 @@ import {
   addDoc,
   deleteDoc,
   doc,
+  updateDoc,
   serverTimestamp,
 } from "firebase/firestore";
 
 import { getFirebase } from "@/lib/firebase";
 
+import AdminShell from "@/components/admin/AdminShell";
 import ImageUpload from "@/components/admin/ImageUpload";
 import MultiImageUpload from "@/components/admin/MultiImageUpload";
 
 import { MUSEUM_SLOTS, FORMAT_HINT } from "@/lib/museum-slots";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 
 interface Gallery {
   id: string;
@@ -34,6 +36,13 @@ interface Artwork {
   category: string;
   year: number;
   museumObjectId: string;
+  description?: string;
+  materials?: string;
+  dimensions?: string;
+  tags?: string[];
+  featured?: boolean;
+  mainImage?: string;
+  images?: string[];
 }
 
 const emptyForm = {
@@ -58,7 +67,9 @@ export default function ArtworksPage() {
   const [galleries, setGalleries] = useState<Gallery[]>([]);
 
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [statusLoadingId, setStatusLoadingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState("");
 
@@ -113,7 +124,41 @@ export default function ArtworksPage() {
     }));
   };
 
-  // Enregistrement d'une nouvelle œuvre
+  const openCreateForm = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+    setShowForm(!showForm || editingId !== null);
+  };
+
+  const openEditForm = (artwork: Artwork) => {
+    setEditingId(artwork.id);
+    setForm({
+      title: artwork.title || "",
+      artist: artwork.artist || "",
+      year: artwork.year ? String(artwork.year) : "",
+      category: artwork.category || "",
+      description: artwork.description || "",
+      galleryId: artwork.galleryId || "",
+      museumObjectId: artwork.museumObjectId || "",
+      materials: artwork.materials || "",
+      dimensions: artwork.dimensions || "",
+      tags: Array.isArray(artwork.tags) ? artwork.tags.join(", ") : "",
+      featured: Boolean(artwork.featured),
+      status: artwork.status || "draft",
+      mainImage: artwork.mainImage || "",
+      images: Array.isArray(artwork.images) ? artwork.images : [],
+    });
+    setShowForm(true);
+    setError("");
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingId(null);
+    setForm(emptyForm);
+  };
+
+  // Enregistrement d'une œuvre (création ou modification)
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -125,7 +170,7 @@ export default function ArtworksPage() {
     try {
       const { db } = getFirebase();
 
-      await addDoc(collection(db, "artworks"), {
+      const payload = {
         ...form,
         title: form.title.trim(),
         year: parseInt(form.year, 10) || 0,
@@ -134,11 +179,20 @@ export default function ArtworksPage() {
           .split(",")
           .map((tag) => tag.trim())
           .filter(Boolean),
-        createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-      });
+      };
+
+      if (editingId) {
+        await updateDoc(doc(db, "artworks", editingId), payload);
+      } else {
+        await addDoc(collection(db, "artworks"), {
+          ...payload,
+          createdAt: serverTimestamp(),
+        });
+      }
 
       setForm(emptyForm);
+      setEditingId(null);
       setShowForm(false);
 
       await fetchData();
@@ -153,6 +207,33 @@ export default function ArtworksPage() {
     }
   };
 
+  // Changement de statut direct depuis le tableau
+  const handleStatusChange = async (artwork: Artwork, status: string) => {
+    if (statusLoadingId) return;
+
+    setStatusLoadingId(artwork.id);
+    setError("");
+
+    try {
+      const { db } = getFirebase();
+
+      await updateDoc(doc(db, "artworks", artwork.id), {
+        status,
+        updatedAt: serverTimestamp(),
+      });
+
+      setArtworks((prev) =>
+        prev.map((a) => (a.id === artwork.id ? { ...a, status } : a))
+      );
+    } catch (err) {
+      console.error("Erreur changement de statut :", err);
+
+      setError("Impossible de changer le statut de cette œuvre.");
+    } finally {
+      setStatusLoadingId(null);
+    }
+  };
+
   // Suppression d'une œuvre
   const handleDelete = async (id: string) => {
     if (!confirm("Supprimer cette œuvre ?")) return;
@@ -163,6 +244,8 @@ export default function ArtworksPage() {
       const { db } = getFirebase();
 
       await deleteDoc(doc(db, "artworks", id));
+
+      if (editingId === id) closeForm();
 
       await fetchData();
     } catch (err) {
@@ -177,93 +260,59 @@ export default function ArtworksPage() {
     galleries.find((g) => g.id === id)?.name || "—";
 
   const inputCls =
-    "w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-black/10";
+    "w-full px-4 py-2.5 rounded-xl bg-[#f7f4ea]/60 text-sm text-[#12241d] placeholder:text-[#7b8b84] focus:border-[#0d3b32] focus:bg-[#fffdf6] focus:outline-none focus:ring-4 focus:ring-[#0d3b32]/10 transition";
+  const labelCls =
+    "text-xs font-medium text-[#7b8b84] uppercase tracking-wider block mb-1.5";
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      {/* SIDEBAR */}
-      <aside className="w-56 bg-white border-r border-gray-100 flex flex-col py-6 px-4 fixed h-full">
-        <div className="flex items-center gap-2 mb-8 px-2">
-          <div className="w-8 h-8 bg-black rounded-lg" />
-          <span className="font-semibold text-sm text-gray-900">
-            ONEMA Museum
-          </span>
+    <AdminShell>
+      <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#fffdf6] text-xs text-[#5f726a] mb-3 shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-[#2aa692]" />
+            <span>Catalogue</span>
+          </div>
+          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-[#12241d]">
+            Œuvres
+          </h1>
+          <p className="mt-1 text-sm text-[#5f726a]">
+            {artworks.length} œuvre
+            {artworks.length !== 1 ? "s" : ""}
+          </p>
         </div>
 
-        <p className="text-xs text-gray-400 uppercase tracking-widest mb-2 px-2">
-          Menu
-        </p>
+        <button
+          type="button"
+          onClick={openCreateForm}
+          className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 rounded-xl hover:bg-[#12241d] transition shadow-xs self-start sm:self-auto"
+        >
+          <Plus className="w-4 h-4" />
+          Ajouter une œuvre
+        </button>
+      </div>
 
-        <nav className="flex flex-col gap-1">
-          {[
-            { label: "Vue d'ensemble", href: "/admin/dashboard" },
-            { label: "Œuvres", href: "/admin/artworks", active: true },
-            { label: "Galeries", href: "/admin/galleries" },
-            { label: "Emplacements 3D", href: "/admin/settings" },
-          ].map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className={`px-3 py-2.5 rounded-xl text-sm transition ${
-                item.active
-                  ? "bg-black text-white font-medium"
-                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
-              }`}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-      </aside>
-
-      {/* CONTENU PRINCIPAL */}
-      <main className="ml-56 flex-1 p-8">
-        {/* EN-TÊTE */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-semibold text-gray-900">
-              Œuvres
-            </h1>
-
-            <p className="text-sm text-gray-400 mt-0.5">
-              {artworks.length} œuvre
-              {artworks.length !== 1 ? "s" : ""}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowForm(!showForm)}
-            className="bg-black text-white text-sm px-4 py-2.5 rounded-xl hover:bg-gray-800 transition"
-          >
-            + Ajouter une œuvre
-          </button>
+      {/* MESSAGE D'ERREUR */}
+      {error && (
+        <div className="mb-6 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+          {error}
         </div>
+      )}
 
-        {/* MESSAGE D'ERREUR */}
-        {error && (
-          <div className="mb-6 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
-            {error}
-          </div>
-        )}
-
+      <div className="space-y-5">
         {/* FORMULAIRE */}
         {showForm && (
-          <div className="bg-white rounded-2xl border border-gray-100 p-6 mb-6">
-            <h2 className="text-sm font-semibold text-gray-900 mb-5">
-              Nouvelle œuvre
+          <div className="rounded-2xl bg-[#fffdf6] p-6">
+            <h2 className="mb-5 text-base font-semibold text-[#12241d]">
+              {editingId ? "Modifier l'œuvre" : "Nouvelle œuvre"}
             </h2>
 
             <form
               onSubmit={handleSubmit}
-              className="grid grid-cols-2 gap-4"
+              className="grid grid-cols-1 md:grid-cols-2 gap-4"
             >
               {/* TITRE */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">
-                  Titre *
-                </label>
-
+                <label className={labelCls}>Titre *</label>
                 <input
                   name="title"
                   value={form.title}
@@ -276,10 +325,7 @@ export default function ArtworksPage() {
 
               {/* ARTISTE */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">
-                  Artiste
-                </label>
-
+                <label className={labelCls}>Artiste</label>
                 <input
                   name="artist"
                   value={form.artist}
@@ -291,10 +337,7 @@ export default function ArtworksPage() {
 
               {/* ANNÉE */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">
-                  Année
-                </label>
-
+                <label className={labelCls}>Année</label>
                 <input
                   name="year"
                   value={form.year}
@@ -307,10 +350,7 @@ export default function ArtworksPage() {
 
               {/* CATÉGORIE */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">
-                  Catégorie
-                </label>
-
+                <label className={labelCls}>Catégorie</label>
                 <input
                   name="category"
                   value={form.category}
@@ -322,21 +362,15 @@ export default function ArtworksPage() {
 
               {/* GALERIE */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">
-                  Galerie *
-                </label>
-
+                <label className={labelCls}>Galerie *</label>
                 <select
                   name="galleryId"
                   value={form.galleryId}
                   onChange={handleChange}
                   required
-                  className={`${inputCls} bg-white`}
+                  className={`${inputCls} bg-[#fffdf6]`}
                 >
-                  <option value="">
-                    Sélectionner une galerie
-                  </option>
-
+                  <option value="">Sélectionner une galerie</option>
                   {galleries.map((g) => (
                     <option key={g.id} value={g.id}>
                       {g.name}
@@ -347,21 +381,15 @@ export default function ArtworksPage() {
 
               {/* EMPLACEMENT 3D */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">
-                  Emplacement 3D *
-                </label>
-
+                <label className={labelCls}>Emplacement 3D *</label>
                 <select
                   name="museumObjectId"
                   value={form.museumObjectId}
                   onChange={handleChange}
                   required
-                  className={`${inputCls} bg-white`}
+                  className={`${inputCls} bg-[#fffdf6]`}
                 >
-                  <option value="">
-                    Choisir un emplacement
-                  </option>
-
+                  <option value="">Choisir un emplacement</option>
                   {MUSEUM_SLOTS.map((slot) => (
                     <option key={slot.id} value={slot.id}>
                       {slot.label} · {slot.format}
@@ -370,23 +398,22 @@ export default function ArtworksPage() {
                 </select>
 
                 {form.museumObjectId && (
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-[#7b8b84] mt-1">
                     Image de couverture conseillée :{" "}
-                    {FORMAT_HINT[
-                      MUSEUM_SLOTS.find(
-                        (s) => s.id === form.museumObjectId
-                      )!.format
-                    ]}
+                    {
+                      FORMAT_HINT[
+                        MUSEUM_SLOTS.find(
+                          (s) => s.id === form.museumObjectId
+                        )!.format
+                      ]
+                    }
                   </p>
                 )}
               </div>
 
               {/* MATÉRIAUX */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">
-                  Matériaux
-                </label>
-
+                <label className={labelCls}>Matériaux</label>
                 <input
                   name="materials"
                   value={form.materials}
@@ -398,10 +425,7 @@ export default function ArtworksPage() {
 
               {/* DIMENSIONS */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">
-                  Dimensions
-                </label>
-
+                <label className={labelCls}>Dimensions</label>
                 <input
                   name="dimensions"
                   value={form.dimensions}
@@ -412,7 +436,7 @@ export default function ArtworksPage() {
               </div>
 
               {/* IMAGE PRINCIPALE */}
-              <div className="col-span-2">
+              <div className="md:col-span-2">
                 <ImageUpload
                   label="1. Image de couverture (celle exposée dans le musée)"
                   currentImage={form.mainImage}
@@ -426,7 +450,7 @@ export default function ArtworksPage() {
               </div>
 
               {/* AUTRES IMAGES */}
-              <div className="col-span-2">
+              <div className="md:col-span-2">
                 <MultiImageUpload
                   label="2. Autres images de la série (affichées dans la modale)"
                   images={form.images}
@@ -440,11 +464,8 @@ export default function ArtworksPage() {
               </div>
 
               {/* DESCRIPTION */}
-              <div className="col-span-2">
-                <label className="text-xs font-medium text-gray-600 block mb-1">
-                  Description *
-                </label>
-
+              <div className="md:col-span-2">
+                <label className={labelCls}>Description *</label>
                 <textarea
                   name="description"
                   value={form.description}
@@ -458,10 +479,7 @@ export default function ArtworksPage() {
 
               {/* TAGS */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">
-                  Tags
-                </label>
-
+                <label className={labelCls}>Tags</label>
                 <input
                   name="tags"
                   value={form.tags}
@@ -473,15 +491,12 @@ export default function ArtworksPage() {
 
               {/* STATUT */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1">
-                  Statut
-                </label>
-
+                <label className={labelCls}>Statut</label>
                 <select
                   name="status"
                   value={form.status}
                   onChange={handleChange}
-                  className={`${inputCls} bg-white`}
+                  className={`${inputCls} bg-[#fffdf6]`}
                 >
                   <option value="draft">Brouillon</option>
                   <option value="published">Publié</option>
@@ -489,19 +504,23 @@ export default function ArtworksPage() {
               </div>
 
               {/* BOUTONS */}
-              <div className="col-span-2 flex gap-3 pt-2">
+              <div className="md:col-span-2 flex gap-3 pt-2">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="bg-black text-white text-sm px-4 py-2.5 rounded-xl hover:bg-gray-800 transition disabled:opacity-50"
+                  className="rounded-xl bg-[#0d3b32] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#12241d] disabled:opacity-50"
                 >
-                  {loading ? "Enregistrement..." : "Enregistrer"}
+                  {loading
+                    ? "Enregistrement..."
+                    : editingId
+                      ? "Mettre à jour"
+                      : "Enregistrer"}
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setShowForm(false)}
-                  className="border border-gray-200 text-gray-600 text-sm px-4 py-2.5 rounded-xl hover:bg-gray-50 transition"
+                  onClick={closeForm}
+                  className="rounded-xl bg-[#fffdf6] px-4 py-2.5 text-sm font-medium text-[#3f534b] border border-[#e4e0d2] transition hover:bg-[#f7f4ea]"
                 >
                   Annuler
                 </button>
@@ -511,97 +530,104 @@ export default function ArtworksPage() {
         )}
 
         {/* TABLEAU DES ŒUVRES */}
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="overflow-hidden rounded-2xl bg-[#fffdf6] shadow-2xs">
           {artworks.length === 0 ? (
             <div className="p-12 text-center">
-              <p className="text-gray-400 text-sm">
+              <p className="text-sm text-[#5f726a]">
                 Aucune œuvre pour l&apos;instant.
               </p>
-
-              <p className="text-gray-300 text-xs mt-1">
+              <p className="mt-1 text-xs text-[#7b8b84]">
                 Commence par ajouter une œuvre.
               </p>
             </div>
           ) : (
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-gray-100">
-                  <th className="text-left text-xs font-medium text-gray-400 px-6 py-4">
-                    Titre
-                  </th>
-
-                  <th className="text-left text-xs font-medium text-gray-400 px-6 py-4">
-                    Artiste
-                  </th>
-
-                  <th className="text-left text-xs font-medium text-gray-400 px-6 py-4">
-                    Galerie
-                  </th>
-
-                  <th className="text-left text-xs font-medium text-gray-400 px-6 py-4">
-                    Emplacement 3D
-                  </th>
-
-                  <th className="text-left text-xs font-medium text-gray-400 px-6 py-4">
-                    Statut
-                  </th>
-
-                  <th className="px-6 py-4" />
-                </tr>
-              </thead>
-
-              <tbody>
-                {artworks.map((artwork) => (
-                  <tr
-                    key={artwork.id}
-                    className="border-b border-gray-50 hover:bg-gray-50 transition"
-                  >
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                      {artwork.title}
-                    </td>
-
-                    <td className="px-6 py-4 text-sm text-gray-500">
-                      {artwork.artist || "—"}
-                    </td>
-
-                    <td className="px-6 py-4 text-sm text-gray-500">
-                      {getGalleryName(artwork.galleryId)}
-                    </td>
-
-                    <td className="px-6 py-4 text-sm text-gray-400 font-mono">
-                      {artwork.museumObjectId || "—"}
-                    </td>
-
-                    <td className="px-6 py-4">
-                      <span
-                        className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                          artwork.status === "published"
-                            ? "bg-green-50 text-green-600"
-                            : "bg-gray-100 text-gray-500"
-                        }`}
-                      >
-                        {artwork.status === "published"
-                          ? "Publié"
-                          : "Brouillon"}
-                      </span>
-                    </td>
-
-                    <td className="px-6 py-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(artwork.id)}
-                        className="text-xs text-red-400 hover:text-red-600 transition"
-                      >
-                        Supprimer
-                      </button>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-[#f7f4ea]/60">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                      Titre
+                    </th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                      Artiste
+                    </th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                      Galerie
+                    </th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                      Emplacement 3D
+                    </th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                      Statut
+                    </th>
+                    <th className="px-6 py-4" />
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+
+                <tbody>
+                  {artworks.map((artwork) => (
+                    <tr
+                      key={artwork.id}
+                      className="last:border-0 hover:bg-[#f7f4ea]/60 transition"
+                    >
+                      <td className="px-6 py-4 text-sm font-medium text-[#12241d]">
+                        {artwork.title}
+                      </td>
+                      <td className="px-6 py-4 text-sm text-[#5f726a]">
+                        {artwork.artist || "—"}
+                      </td>
+                      <td className="px-6 py-4 text-sm text-[#5f726a]">
+                        {getGalleryName(artwork.galleryId)}
+                      </td>
+                      <td className="px-6 py-4 font-mono text-sm text-[#7b8b84]">
+                        {artwork.museumObjectId || "—"}
+                      </td>
+                      <td className="px-6 py-4">
+                        <select
+                          aria-label={`Statut de ${artwork.title}`}
+                          value={artwork.status || "draft"}
+                          disabled={statusLoadingId === artwork.id}
+                          onChange={(e) =>
+                            handleStatusChange(artwork, e.target.value)
+                          }
+                          className={`rounded-full px-2.5 py-1 text-xs font-medium border cursor-pointer focus:outline-none focus:ring-4 focus:ring-[#0d3b32]/10 disabled:opacity-50 ${
+                            artwork.status === "published"
+                              ? "bg-[#dff3ea] text-[#1f8577] border-[#b7e3d5]"
+                              : "bg-[#efece0] text-[#5f726a] border-[#e4e0d2]"
+                          }`}
+                        >
+                          <option value="draft">Brouillon</option>
+                          <option value="published">Publié</option>
+                        </select>
+                      </td>
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => openEditForm(artwork)}
+                          aria-label={`Modifier ${artwork.title}`}
+                          title="Modifier"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#5f726a] transition hover:bg-[#efece0] hover:text-[#12241d] mr-2"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(artwork.id)}
+                          aria-label={`Supprimer ${artwork.title}`}
+                          title="Supprimer"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-red-400 transition hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
-      </main>
-    </div>
+      </div>
+    </AdminShell>
   );
 }
