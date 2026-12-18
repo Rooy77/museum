@@ -260,7 +260,7 @@ export default function ArtworksPage() {
     galleries.find((g) => g.id === id)?.name || "—";
 
   const inputCls =
-    "w-full px-4 py-2.5 rounded-xl border border-[#e4e0d2] bg-[#f7f4ea]/60 text-sm text-[#12241d] placeholder:text-[#7b8b84] focus:border-[#0d3b32] focus:bg-[#fffdf6] focus:outline-none focus:ring-4 focus:ring-[#0d3b32]/10 transition";
+    "w-full px-4 py-2.5 rounded-xl bg-[#f7f4ea]/60 text-sm text-[#12241d] placeholder:text-[#7b8b84] focus:border-[#0d3b32] focus:bg-[#fffdf6] focus:outline-none focus:ring-4 focus:ring-[#0d3b32]/10 transition";
   const labelCls =
     "text-xs font-medium text-[#7b8b84] uppercase tracking-wider block mb-1.5";
 
@@ -268,7 +268,7 @@ export default function ArtworksPage() {
     <AdminShell>
       <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#fffdf6] border border-[#e4e0d2]/80 text-xs text-[#5f726a] mb-3 shadow-2xs">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#fffdf6] text-xs text-[#5f726a] mb-3 shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-[#2aa692]" />
             <span>Catalogue</span>
           </div>
@@ -301,7 +301,7 @@ export default function ArtworksPage() {
       <div className="space-y-5">
         {/* FORMULAIRE */}
         {showForm && (
-          <div className="rounded-2xl bg-[#fffdf6] p-6 border border-[#e4e0d2]/70 shadow-2xs">
+          <div className="rounded-2xl bg-[#fffdf6] p-6">
             <h2 className="mb-5 text-base font-semibold text-[#12241d]">
               {editingId ? "Modifier l'œuvre" : "Nouvelle œuvre"}
             </h2>
@@ -530,7 +530,7 @@ export default function ArtworksPage() {
         )}
 
         {/* TABLEAU DES ŒUVRES */}
-        <div className="overflow-hidden rounded-2xl bg-[#fffdf6] border border-[#e4e0d2]/70 shadow-2xs">
+        <div className="overflow-hidden rounded-2xl bg-[#fffdf6] shadow-2xs">
           {artworks.length === 0 ? (
             <div className="p-12 text-center">
               <p className="text-sm text-[#5f726a]">
@@ -544,7 +544,7 @@ export default function ArtworksPage() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-[#e9e5d8] bg-[#f7f4ea]/60">
+                  <tr className="bg-[#f7f4ea]/60">
                     <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
                       Titre
                     </th>
@@ -568,7 +568,7 @@ export default function ArtworksPage() {
                   {artworks.map((artwork) => (
                     <tr
                       key={artwork.id}
-                      className="border-b border-[#e9e5d8] last:border-0 hover:bg-[#f7f4ea]/60 transition"
+                      className="last:border-0 hover:bg-[#f7f4ea]/60 transition"
                     >
                       <td className="px-6 py-4 text-sm font-medium text-[#12241d]">
                         {artwork.title}

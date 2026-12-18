@@ -125,15 +125,11 @@ export default function LoginPage() {
 
   return (
     <main className="min-h-screen bg-[#f7f4ea] text-[#12241d] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#fffdf6] rounded-2xl border border-[#e4e0d2]/70 p-8 shadow-2xs">
+      <div className="w-full max-w-md bg-[#fffdf6] rounded-2xl p-8">
         <div className="mb-8">
           <div className="w-10 h-10 bg-[#0d3b32] rounded-xl flex items-center justify-center text-white font-serif font-bold text-lg shadow-xs mb-4">
             P
           </div>
-
-          <span className="text-[11px] text-[#7b8b84] tracking-widest uppercase">
-            Plachiki · Museum Admin
-          </span>
 
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#12241d]">
             Administration
@@ -155,7 +151,7 @@ export default function LoginPage() {
             type="button"
             onClick={handleGoogle}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-3 rounded-xl border border-[#e4e0d2] bg-[#fffdf6] px-4 py-3 text-sm font-medium text-[#12241d] shadow-xs transition hover:bg-[#f7f4ea] disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-3 rounded-full border border-[#e4e0d2] bg-[#fffdf6] px-4 py-3 text-sm font-medium text-[#12241d] shadow-xs transition hover:bg-[#f7f4ea] disabled:opacity-50"
           >
             <GoogleLogo />
             {loading ? "Connexion en cours..." : "Continuer avec Google"}
