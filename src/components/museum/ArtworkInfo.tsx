@@ -147,7 +147,7 @@ export default function ArtworkInfo() {
             <button
               onClick={close}
               autoFocus
-              className="mt-5 bg-ink text-label font-display font-semibold px-4 py-2 rounded-[3px] hover:bg-primaire transition-colors"
+              className="mt-5 bg-ink text-label font-display font-semibold px-5 py-2.5 rounded-full hover:bg-primaire transition-colors"
             >
               Fermer
             </button>
@@ -182,14 +182,14 @@ export default function ArtworkInfo() {
                     <button
                       onClick={prev}
                       aria-label="Image précédente"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 h-11 w-11 rounded-[3px] border border-label/30 text-label text-2xl leading-none hover:bg-label hover:text-ink transition-colors"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full border border-label/30 text-label text-2xl leading-none hover:bg-label hover:text-ink transition-colors"
                     >
                       ‹
                     </button>
                     <button
                       onClick={next}
                       aria-label="Image suivante"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 h-11 w-11 rounded-[3px] border border-label/30 text-label text-2xl leading-none hover:bg-label hover:text-ink transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full border border-label/30 text-label text-2xl leading-none hover:bg-label hover:text-ink transition-colors"
                     >
                       ›
                     </button>
