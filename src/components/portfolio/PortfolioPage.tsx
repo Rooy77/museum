@@ -405,6 +405,7 @@ export default function PortfolioPage() {
   const [light, setLight] = useState<Fig | null>(null);
   const [modale, setModale] = useState<Modale | null>(null);
   const [modaleFermeture, setModaleFermeture] = useState(false);
+  const [lightFermeture, setLightFermeture] = useState(false);
   // Au départ, seul le hero est visible et la page ne défile pas
   const [unlocked, setUnlocked] = useState(false);
   const [surHero, setSurHero] = useState(true);
@@ -511,11 +512,18 @@ export default function PortfolioPage() {
     return () => window.clearTimeout(t);
   }, [modale, modaleFermeture]);
 
-  // Visionneuse
+  // Visionneuse : ouverture et fermeture animées
   useEffect(() => {
     const d = dialogRef.current;
     if (light && d && !d.open) d.showModal();
+    if (light) setLightFermeture(false);
   }, [light]);
+
+  const fermerLight = () => {
+    if (!light || lightFermeture) return;
+    setLightFermeture(true);
+    window.setTimeout(() => dialogRef.current?.close(), 230);
+  };
 
   // Clic dans le menu : on débloque le défilement puis on rejoint la section
   const goTo = (id: string) => (e: React.MouseEvent) => {
@@ -913,8 +921,16 @@ export default function PortfolioPage() {
 
         <dialog
           ref={dialogRef}
-          onClick={() => dialogRef.current?.close()}
-          onClose={() => setLight(null)}
+          className={lightFermeture ? styles.dialogFermeture : ""}
+          onClick={fermerLight}
+          onCancel={(e) => {
+            e.preventDefault();
+            fermerLight();
+          }}
+          onClose={() => {
+            setLight(null);
+            setLightFermeture(false);
+          }}
         >
           {light && (
             <Image

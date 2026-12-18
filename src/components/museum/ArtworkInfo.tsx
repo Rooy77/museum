@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
@@ -24,6 +24,27 @@ export default function ArtworkInfo() {
   const [artwork, setArtwork] = useState<ArtworkData | null>(null);
   const [loading, setLoading] = useState(false);
   const [index, setIndex] = useState(0);
+  // Animation d’ouverture et de fermeture : la fiche reste affichée le temps de la fermeture
+  const [visible, setVisible] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const lastId = useRef<string | null>(null);
+  if (selectedId) lastId.current = selectedId;
+  const currentId = selectedId ?? lastId.current;
+
+  useEffect(() => {
+    if (selectedId) {
+      setVisible(true);
+      setClosing(false);
+      return;
+    }
+    if (!visible) return;
+    setClosing(true);
+    const t = window.setTimeout(() => {
+      setVisible(false);
+      setClosing(false);
+    }, 230);
+    return () => window.clearTimeout(t);
+  }, [selectedId, visible]);
 
   // Couverture en premier, puis le reste de la série
   const slides = artwork
@@ -81,7 +102,7 @@ export default function ArtworkInfo() {
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedId, close, next, prev]);
 
-  if (!selectedId) return null;
+  if (!visible) return null;
 
   const ready = !loading && artwork;
   const byline = artwork
@@ -97,7 +118,9 @@ export default function ArtworkInfo() {
 
   return (
     <div
-      className="site fixed inset-0 z-50 bg-ink/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+      className={`site fixed inset-0 z-50 bg-ink/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 ${
+        closing ? "modal-out" : "modal-in"
+      }`}
       onClick={close}
     >
       <div
@@ -105,7 +128,9 @@ export default function ArtworkInfo() {
         aria-modal="true"
         aria-label={artwork?.title ?? "Œuvre"}
         onClick={(e) => e.stopPropagation()}
-        className={`modal-in overflow-hidden rounded-[4px] shadow-2xl ${
+        className={`${
+          closing ? "modal-out" : "modal-in"
+        } overflow-hidden rounded-[4px] shadow-2xl ${
           ready
             ? "w-full max-w-6xl h-[90vh] md:h-[86vh] grid grid-rows-[minmax(0,1fr)_minmax(0,0.9fr)] md:grid-rows-1 md:grid-cols-[minmax(0,1fr)_380px]"
             : "w-full max-w-sm bg-label p-8"
@@ -117,7 +142,7 @@ export default function ArtworkInfo() {
           <div>
             <p className="font-display font-bold text-xl text-ink">Cet emplacement est vide.</p>
             <p className="mt-2 font-text text-smoke leading-relaxed">
-              Aucune œuvre publiée n&apos;est liée à {selectedId} pour le moment.
+              Aucune œuvre publiée n&apos;est liée à {currentId} pour le moment.
             </p>
             <button
               onClick={close}

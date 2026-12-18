@@ -69,4 +69,26 @@ body {
   .modal-in {
     animation: modal-in 0.22s ease-out both;
   }
+  .modal-out {
+    animation: modal-out 0.22s ease both;
+    pointer-events: none;
+  }
+}
+
+@keyframes modal-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-in,
+  .modal-out {
+    animation: none !important;
+  }
 }

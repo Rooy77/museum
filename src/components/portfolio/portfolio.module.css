@@ -845,9 +845,11 @@
   color: var(--primaire);
 }
 .petit {
-  font-weight: 400;
-  font-size: clamp(1.4rem, 3.2vw, 2.25rem);
+  font-weight: 300;
+  font-size: clamp(1.2rem, 2.6vw, 1.9rem);
   color: var(--encre);
+  opacity: 0.62;
+  letter-spacing: 0.02em;
 }
 
 .section p {
@@ -1348,8 +1350,54 @@
   height: auto;
   border-radius: 1rem;
 }
+@keyframes voileIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes voileOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes lightIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lightOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
 .root dialog::backdrop {
   background: rgba(18, 36, 29, 0.94);
+  animation: voileIn 0.28s ease both;
+}
+.root dialog.dialogFermeture::backdrop {
+  animation: voileOut 0.22s ease both;
+}
+.lightImg {
+  animation: lightIn 0.4s var(--ease-out-expo) both;
+}
+.dialogFermeture .lightImg {
+  animation: lightOut 0.22s ease both;
 }
 
 @keyframes flotte {
@@ -1368,5 +1416,9 @@
   .root *::before {
     animation: none !important;
     transition: none !important;
+  }
+  .root dialog::backdrop,
+  .root dialog.dialogFermeture::backdrop {
+    animation: none !important;
   }
 }
