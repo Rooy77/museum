@@ -7,6 +7,7 @@ export type Block =
   | { t: "p"; text: L }
   | { t: "h3"; text: L }
   | { t: "wall"; figs: Fig[] }
+  | { t: "case"; figs: Fig[]; desc: L }
   | { t: "video"; src: string };
 
 export type Section = {
@@ -344,14 +345,11 @@ export const SECTIONS: Section[] = [
         }
       },
       {
-        "t": "p",
-        "text": {
+        "t": "case",
+        "desc": {
           "fr": "Trilogie aux éditions Kryseïs : le Congo d’aujourd’hui sous une forme poétique et profonde.",
           "en": "A trilogy published by Kryseïs: today’s Congo, told with poetry and depth."
-        }
-      },
-      {
-        "t": "wall",
+        },
         "figs": [
           {
             "src": "/portfolio/15-toponi-yo.jpg",
@@ -383,14 +381,11 @@ export const SECTIONS: Section[] = [
         }
       },
       {
-        "t": "p",
-        "text": {
+        "t": "case",
+        "desc": {
           "fr": "Être soi-même : le rêve, l’effort et la dignité.",
           "en": "Being yourself: dreams, effort and dignity."
-        }
-      },
-      {
-        "t": "wall",
+        },
         "figs": [
           {
             "src": "/portfolio/17-noa-tome-1.jpg",

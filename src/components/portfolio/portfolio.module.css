@@ -71,8 +71,19 @@
 }
 .surHero {
   background: transparent;
-  color: var(--encre);
+  color: var(--sable);
   border-color: transparent;
+}
+.surHero .logoPastille {
+  background: var(--safran);
+  color: var(--primaire);
+}
+.surHero .menu > a::after,
+.surHero .groupe > a::after {
+  background: var(--safran);
+}
+.surHero .sep {
+  color: var(--safran);
 }
 .surFond {
   background: rgba(247, 244, 234, 0.94);
@@ -500,8 +511,8 @@
   height: 100svh;
   display: flex;
   align-items: center;
-  background: var(--safran);
-  color: var(--encre);
+  background: var(--primaire);
+  color: var(--sable);
   padding: 6.5rem 0 2.5rem;
 }
 @media (min-width: 768px) {
@@ -528,21 +539,21 @@
     display: block;
     position: absolute;
     left: 47%;
-    bottom: 5.5rem;
-    width: 2rem;
-    fill: var(--primaire);
+    bottom: 6rem;
+    width: 4rem;
+    fill: var(--safran);
     animation: flotte 6s ease-in-out infinite;
   }
   .doodleGuillemet {
     display: block;
     position: absolute;
-    left: 44%;
-    bottom: 1.5rem;
+    left: 43%;
+    bottom: 0.5rem;
     font-family: var(--font-aminute), system-ui, sans-serif;
-    font-size: 6rem;
+    font-size: 11rem;
     line-height: 1;
-    color: var(--primaire);
-    opacity: 0.22;
+    color: var(--safran);
+    opacity: 0.55;
     animation: flotte 7s ease-in-out infinite;
   }
   .doodleLivre {
@@ -550,7 +561,7 @@
     position: absolute;
     right: 2.5rem;
     top: 6.5rem;
-    width: 8.5rem;
+    width: 9.5rem;
     transform: rotate(8deg);
     animation: flotte 9s ease-in-out infinite;
   }
@@ -574,12 +585,12 @@
 }
 @media (min-width: 1024px) {
   .heroGrille {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: 3rem;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 2.5rem;
   }
 }
 .heroTexte {
-  max-width: 44rem;
+  max-width: 46rem;
 }
 .eyebrow {
   display: inline-flex;
@@ -588,48 +599,48 @@
   margin: 0 0 1.35rem;
   padding: 0.5rem 0.95rem;
   border-radius: 9999px;
-  background: var(--primaire);
+  background: var(--safran);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.2;
-  color: var(--safran);
+  color: var(--primaire);
 }
 .eyebrow::before {
   content: "";
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;
-  background: var(--rose);
+  background: var(--primaire);
 }
 .heroTitre {
   margin: 0;
   font-family: var(--font-aminute), system-ui, sans-serif;
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 0.98;
-  font-size: clamp(3.25rem, 9vw, 7.5rem);
-  color: var(--encre);
+  letter-spacing: 0.02em;
+  line-height: 0.95;
+  font-size: clamp(3.4rem, 10vw, 9.5rem);
+  color: var(--sable);
 }
 .heroLigne {
   display: block;
 }
 .heroAccent {
-  color: var(--primaire);
+  color: var(--safran);
 }
 .heroSousTitre {
-  margin: 1.35rem 0 0;
+  margin: 1.5rem 0 0;
   max-width: 31rem;
   font-size: clamp(1.02rem, 1.6vw, 1.3rem);
   line-height: 1.5;
-  color: var(--encre);
-  opacity: 0.85;
+  color: var(--sable);
+  opacity: 0.88;
 }
 .heroNote {
   margin: 0.65rem 0 0;
   font-size: 0.85rem;
-  color: rgba(18, 36, 29, 0.72);
+  color: rgba(247, 244, 234, 0.72);
 }
 .heroActions {
   margin-top: 1.85rem;
@@ -665,20 +676,20 @@
   transform: scale(0.97);
 }
 .btnPlein {
-  background: var(--primaire);
-  color: var(--blanc) !important;
+  background: var(--safran);
+  color: var(--primaire) !important;
 }
 .btnPlein .dot {
-  background: var(--safran);
-  color: var(--primaire);
-}
-.btnContour {
-  border: 1px solid var(--encre);
-  color: var(--encre);
-}
-.btnContour .dot {
   background: var(--primaire);
   color: var(--safran);
+}
+.btnContour {
+  border: 1px solid var(--sable);
+  color: var(--sable);
+}
+.btnContour .dot {
+  background: var(--safran);
+  color: var(--primaire);
 }
 .dot {
   display: grid;
@@ -710,25 +721,25 @@
 @media (min-width: 1024px) {
   .heroImages {
     display: block;
-    height: 29rem;
+    height: 36rem;
   }
 }
 .heroImgGrande {
   position: absolute;
   right: 0;
-  top: 1.75rem;
-  width: min(100%, 28rem);
-  background: var(--primaire);
+  top: 1.5rem;
+  width: min(100%, 34rem);
+  background: var(--safran);
   padding: 0.7rem;
   border-radius: 1.5rem;
   transform: rotate(3deg);
-  box-shadow: 0 30px 50px -25px rgba(13, 59, 50, 0.6);
+  box-shadow: 0 30px 50px -25px rgba(7, 28, 24, 0.7);
   animation: flotte 9s ease-in-out infinite alternate;
 }
 .heroImgGrande img {
   display: block;
   width: 100%;
-  height: 18rem;
+  height: 23rem;
   object-fit: cover;
   border-radius: 1rem;
 }
@@ -736,18 +747,18 @@
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 10.5rem;
+  width: 13.5rem;
   background: var(--blanc);
   padding: 0.5rem;
   border-radius: 1.25rem;
   transform: rotate(-6deg);
-  box-shadow: 0 24px 40px -22px rgba(13, 59, 50, 0.55);
+  box-shadow: 0 24px 40px -22px rgba(7, 28, 24, 0.7);
   animation: flotte 7s ease-in-out -2s infinite alternate;
 }
 .heroImgPetite img {
   display: block;
   width: 100%;
-  height: 10rem;
+  height: 12.5rem;
   object-fit: cover;
   border-radius: 0.9rem;
 }
@@ -771,8 +782,8 @@
 .ruban {
   overflow: hidden;
   white-space: nowrap;
-  background: var(--primaire);
-  color: var(--sable);
+  background: var(--safran);
+  color: var(--primaire);
   padding: 1rem 0;
 }
 .ruban > div {
@@ -781,15 +792,16 @@
 }
 .ruban b {
   font-family: var(--font-aminute), system-ui, sans-serif;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.75rem;
   margin: 0 1rem;
-  color: var(--safran);
+  color: var(--primaire);
 }
 .ruban i {
   font-style: normal;
   font-size: 1.15rem;
   margin-right: 1rem;
+  opacity: 0.75;
 }
 
 /* Sections */
@@ -940,6 +952,256 @@
 .oeuvre:focus-within .legendeNum {
   background: var(--primaire);
   color: var(--blanc);
+}
+
+/* Bande dessinée : couverture avec le numéro 01 seulement */
+.caseFig {
+  max-width: 22rem;
+}
+.caseFig figcaption {
+  padding-top: 0.75rem;
+}
+.caseFig .legendeNum {
+  min-width: 2.3rem;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+/* Actualité : tuiles façon « temps forts » */
+.actuGrille {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 768px) {
+  .actuGrille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .actuGrille {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+.actuTuile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  min-height: 19rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--encre);
+  color: var(--blanc);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.5s var(--ease-out-expo),
+    box-shadow 0.5s var(--ease-out-expo);
+}
+@media (min-width: 1024px) {
+  .actuTuile {
+    min-height: 17rem;
+  }
+  .actuGrande {
+    grid-column: span 2;
+    grid-row: span 2;
+    min-height: 28rem;
+  }
+}
+.actuTuile:hover,
+.actuTuile:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 28px 46px -26px rgba(18, 36, 29, 0.65);
+}
+.actuImg {
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 0.8s var(--ease-out-expo);
+}
+.actuTuile:hover .actuImg {
+  transform: scale(1.06);
+}
+.actuDegrade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    rgba(7, 28, 24, 0.94) 10%,
+    rgba(7, 28, 24, 0.55) 48%,
+    rgba(7, 28, 24, 0) 82%
+  );
+}
+.actuFleche {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 9999px;
+  background: var(--safran);
+  color: var(--primaire);
+  font-size: 1.05rem;
+  line-height: 1;
+  transition: transform 0.4s var(--ease-spring);
+}
+.actuTuile:hover .actuFleche {
+  transform: rotate(45deg);
+}
+.actuContenu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .actuGrande .actuContenu {
+    padding: 2rem;
+  }
+}
+.actuPilules {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.actuPiluleClair,
+.actuPiluleNum {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.actuPiluleClair {
+  background: var(--blanc);
+  color: var(--encre);
+}
+.actuPiluleNum {
+  background: var(--safran);
+  color: var(--primaire);
+  font-weight: 700;
+}
+.actuTitre {
+  font-family: var(--font-aminute), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  line-height: 1.12;
+  color: var(--blanc);
+  text-wrap: balance;
+}
+.actuGrande .actuTitre {
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+}
+.actuTexte {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Modale : fiche d’une œuvre ou d’une actualité */
+.modalFond {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(7, 28, 24, 0.82);
+  backdrop-filter: blur(6px);
+  overflow-y: auto;
+}
+.modalCarte {
+  position: relative;
+  width: min(100%, 56rem);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 1.5rem;
+  border-radius: 1.75rem;
+  background: var(--sable-clair);
+  color: var(--encre);
+  box-shadow: 0 40px 70px -30px rgba(0, 0, 0, 0.6);
+}
+@media (min-width: 768px) {
+  .modalCarte {
+    padding: 2rem;
+  }
+}
+.modalFermer {
+  position: sticky;
+  top: 0;
+  float: right;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0 0 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--primaire);
+  color: var(--sable);
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+.modalFermer svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.modalFermer:hover {
+  background: var(--encre);
+}
+.modalTitre {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-aminute), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  line-height: 1.1;
+  color: var(--primaire);
+}
+.modalTexte {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--encre);
+}
+.modalImages,
+.modalImages2 {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+@media (min-width: 700px) {
+  .modalImages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .modalImages2 {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: center;
+  }
+}
+.modalImages img,
+.modalImages2 img,
+.modalVideo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+}
+.modalVideo {
+  margin-top: 1rem;
 }
 
 /* Pied de page */

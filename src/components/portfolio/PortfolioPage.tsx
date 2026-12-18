@@ -155,12 +155,45 @@ function Figure({
   );
 }
 
+type Modale =
+  | { kind: "case"; figs: Fig[]; desc: L }
+  | { kind: "actu"; title: L; desc?: L; figs: Fig[]; video?: string };
+
+// Bande dessinée : une seule couverture, avec le numéro 01 ; le clic ouvre la fiche
+function FigureCase({
+  fig,
+  onOpen,
+}: {
+  fig: Fig;
+  onOpen: () => void;
+}) {
+  return (
+    <figure className={`${styles.oeuvre} ${styles.caseFig}`}>
+      <Image
+        src={fig.src}
+        alt={fig.alt}
+        width={fig.w}
+        height={fig.h}
+        sizes="(min-width: 1100px) 340px, (min-width: 700px) 33vw, 100vw"
+        tabIndex={0}
+        onClick={onOpen}
+        onKeyDown={(e) => e.key === "Enter" && onOpen()}
+      />
+      <figcaption className={styles.legende}>
+        <span className={styles.legendeNum}>01</span>
+      </figcaption>
+    </figure>
+  );
+}
+
 function Blocks({
   blocks,
   onOpen,
+  onOpenCase,
 }: {
   blocks: Block[];
   onOpen: (fig: Fig) => void;
+  onOpenCase: (m: Modale) => void;
 }) {
   return (
     <>
@@ -191,6 +224,17 @@ function Blocks({
                 ))}
               </div>
             );
+          case "case":
+            return (
+              <div className={styles.mur} key={i}>
+                <FigureCase
+                  fig={b.figs[0]}
+                  onOpen={() =>
+                    onOpenCase({ kind: "case", figs: b.figs, desc: b.desc })
+                  }
+                />
+              </div>
+            );
           case "video":
             return (
               <video key={i} controls playsInline preload="metadata" src={b.src} />
@@ -198,6 +242,77 @@ function Blocks({
         }
       })}
     </>
+  );
+}
+
+// Actualité : les blocs sont regroupés en événements, façon « temps forts »
+type Evenement = { title: L; desc?: L; figs: Fig[]; video?: string };
+
+function groupesActualite(blocks: Block[]): Evenement[] {
+  const evs: Evenement[] = [];
+  for (const b of blocks) {
+    if (b.t === "h3") evs.push({ title: b.text, figs: [] });
+    else if (!evs.length) continue;
+    else if (b.t === "p") evs[evs.length - 1].desc = b.text;
+    else if (b.t === "wall") evs[evs.length - 1].figs.push(...b.figs);
+    else if (b.t === "video") evs[evs.length - 1].video = b.src;
+  }
+  return evs;
+}
+
+function Actualites({
+  blocks,
+  onOpen,
+}: {
+  blocks: Block[];
+  onOpen: (m: Modale) => void;
+}) {
+  const lang = useLang();
+  const evs = groupesActualite(blocks);
+  return (
+    <div className={styles.actuGrille}>
+      {evs.map((ev, i) => {
+        const img = ev.figs[0];
+        return (
+          <button
+            type="button"
+            key={i}
+            className={`${styles.actuTuile} ${
+              i === 0 ? styles.actuGrande : ""
+            }`}
+            onClick={() => onOpen({ kind: "actu", ...ev })}
+          >
+            {img && (
+              <Image
+                className={styles.actuImg}
+                src={img.src}
+                alt={img.alt}
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+              />
+            )}
+            <span className={styles.actuDegrade} aria-hidden="true" />
+            <span className={styles.actuFleche} aria-hidden="true">
+              ↗
+            </span>
+            <span className={styles.actuContenu}>
+              <span className={styles.actuPilules}>
+                <span className={styles.actuPiluleClair}>
+                  {lang === "fr" ? "Actualité" : "News"}
+                </span>
+                <span className={styles.actuPiluleNum}>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+              </span>
+              <span className={styles.actuTitre}>{ev.title[lang]}</span>
+              {ev.desc && (
+                <span className={styles.actuTexte}>{ev.desc[lang]}</span>
+              )}
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -237,6 +352,7 @@ export default function PortfolioPage() {
   const [active, setActive] = useState("accueil");
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [light, setLight] = useState<Fig | null>(null);
+  const [modale, setModale] = useState<Modale | null>(null);
   // Au départ, seul le hero est visible et la page ne défile pas
   const [unlocked, setUnlocked] = useState(false);
   const [surHero, setSurHero] = useState(true);
@@ -317,6 +433,21 @@ export default function PortfolioPage() {
       .forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
+
+  // La modale bloque le défilement et se ferme avec Échap
+  useEffect(() => {
+    if (!modale) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModale(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [modale]);
 
   // Visionneuse
   useEffect(() => {
@@ -668,15 +799,25 @@ export default function PortfolioPage() {
             className={`${styles.section} ${vu(s.id) ?? ""}`}
           >
             <Title t={s.title} />
-            {s.bio ? (
+            {s.id === "actualite" ? (
+              <Actualites blocks={s.blocks} onOpen={setModale} />
+            ) : s.bio ? (
               <div className={styles.bio}>
                 <Figure fig={s.bio.portrait} onOpen={setLight} legende={false} />
                 <div>
-                  <Blocks blocks={s.bio.blocks} onOpen={setLight} />
+                  <Blocks
+                    blocks={s.bio.blocks}
+                    onOpen={setLight}
+                    onOpenCase={setModale}
+                  />
                 </div>
               </div>
             ) : (
-              <Blocks blocks={s.blocks} onOpen={setLight} />
+              <Blocks
+                blocks={s.blocks}
+                onOpen={setLight}
+                onOpenCase={setModale}
+              />
             )}
           </section>
         ))}
@@ -718,6 +859,74 @@ export default function PortfolioPage() {
             />
           )}
         </dialog>
+
+        {modale && (
+          <div
+            className={styles.modalFond}
+            role="dialog"
+            aria-modal="true"
+            aria-label={
+              modale.kind === "actu" ? modale.title[lang] : "Fiche de l’œuvre"
+            }
+            onClick={() => setModale(null)}
+          >
+            <div
+              className={styles.modalCarte}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                className={styles.modalFermer}
+                onClick={() => setModale(null)}
+                aria-label="Fermer"
+              >
+                <IconeFermer />
+              </button>
+              {modale.kind === "actu" && (
+                <h3 className={styles.modalTitre}>
+                  <T t={modale.title} />
+                </h3>
+              )}
+              {modale.kind === "actu" && modale.desc && (
+                <p className={styles.modalTexte}>
+                  <T t={modale.desc} />
+                </p>
+              )}
+              <div
+                className={
+                  modale.kind === "case"
+                    ? styles.modalImages2
+                    : styles.modalImages
+                }
+              >
+                {modale.figs.map((f, i) => (
+                  <Image
+                    key={`${f.src}-${i}`}
+                    src={f.src}
+                    alt={f.alt}
+                    width={f.w}
+                    height={f.h}
+                    sizes="(min-width: 900px) 45vw, 90vw"
+                  />
+                ))}
+              </div>
+              {modale.kind === "actu" && modale.video && (
+                <video
+                  className={styles.modalVideo}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  src={modale.video}
+                />
+              )}
+              {modale.kind === "case" && (
+                <p className={styles.modalTexte}>
+                  <T t={modale.desc} />
+                </p>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </LangContext.Provider>
   );
