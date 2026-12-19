@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import PortfolioPage from "@/components/portfolio/PortfolioPage";
 import { getNewsItem } from "@/lib/news-server";
 
@@ -8,7 +9,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const actu = await getNewsItem(id);
   if (!actu) {
-    return { title: "Actualité" };
+    notFound();
   }
   const titre = actu.title;
   const desc = actu.description || actu.descriptionEn || undefined;
@@ -36,5 +37,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ActualitePage({ params }: Props) {
   const { id } = await params;
-  return <PortfolioPage actuId={id} />;
+  const actu = await getNewsItem(id);
+  if (!actu) {
+    notFound();
+  }
+  return <PortfolioPage actuId={actu.id} />;
 }

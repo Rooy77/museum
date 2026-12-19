@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import styles from "@/components/portfolio/portfolio.module.css";
+
+export const metadata: Metadata = {
+  title: "Page introuvable",
+  description: "La page que vous cherchez n’existe pas ou a été déplacée.",
+};
 
 export default function NotFound() {
   return (
