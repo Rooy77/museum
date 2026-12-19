@@ -12,7 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { collection, getDocs } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
-import { NEWS_TAGS, slugify, type NewsItem } from "@/lib/news";
+import { NEWS_TAGS, hashId, type NewsItem } from "@/lib/news";
 import styles from "./portfolio.module.css";
 import {
   CONTACT,
@@ -307,7 +307,7 @@ const ACTU_TAGS = NEWS_TAGS;
 function groupesActualite(blocks: Block[]): Evenement[] {
   const evs: Evenement[] = [];
   for (const b of blocks) {
-    if (b.t === "h3") evs.push({ id: slugify(b.text.fr), title: b.text, figs: [] });
+    if (b.t === "h3") evs.push({ id: hashId(b.text.fr), title: b.text, figs: [] });
     else if (!evs.length) continue;
     else if (b.t === "p") evs[evs.length - 1].desc = b.text;
     else if (b.t === "wall") evs[evs.length - 1].figs.push(...b.figs);
@@ -450,12 +450,12 @@ function Partage({ titre, lang, id }: { titre: string; lang: Lang; id: string })
     typeof window !== "undefined"
       ? `${window.location.origin}/actualites/${encodeURIComponent(id)}`
       : "";
-  const texte = `${titre} — Plachiki Benali`;
+  const texte = "";
   const reseaux = [
     {
       nom: "WhatsApp",
       icone: <IconeWhatsApp />,
-      href: `https://wa.me/?text=${encodeURIComponent(`${texte} ${url}`)}`,
+      href: `https://wa.me/?text=${encodeURIComponent(url)}`,
     },
     {
       nom: "Facebook",
@@ -465,7 +465,7 @@ function Partage({ titre, lang, id }: { titre: string; lang: Lang; id: string })
     {
       nom: "X",
       icone: <IconeX />,
-      href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(texte)}`,
+      href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}`,
     },
     {
       nom: "LinkedIn",
@@ -475,7 +475,7 @@ function Partage({ titre, lang, id }: { titre: string; lang: Lang; id: string })
   ];
   const copier = async () => {
     try {
-      await navigator.clipboard.writeText(`${texte} ${url}`);
+      await navigator.clipboard.writeText(url);
       setCopie(true);
       window.setTimeout(() => setCopie(false), 2000);
     } catch {}

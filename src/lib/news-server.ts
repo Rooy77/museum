@@ -1,6 +1,6 @@
 // Lecture d'une actualité côté serveur : sert à créer l'aperçu du lien partagé
 import { SECTIONS } from "@/data/portfolio";
-import { slugify, type NewsItem } from "./news";
+import { hashId, type NewsItem } from "./news";
 
 type FsValue = {
   stringValue?: string;
@@ -65,7 +65,7 @@ export function staticNewsItems(): NewsItem[] {
   for (const b of section.blocks) {
     if (b.t === "h3") {
       items.push({
-        id: slugify(b.text.fr),
+        id: hashId(b.text.fr),
         title: b.text.fr,
         titleEn: b.text.en,
         status: "published",
