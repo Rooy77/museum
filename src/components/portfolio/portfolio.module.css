@@ -1323,6 +1323,11 @@
   color: var(--sable);
   border-color: var(--primaire);
 }
+.partageIcone {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
 
 /* Pied de page */
 .pied {

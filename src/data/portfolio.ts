@@ -510,6 +510,13 @@ export const SECTIONS: Section[] = [
         }
       },
       {
+        "t": "p",
+        "text": {
+          "fr": "Un dessin, un sourire : j’ai dessiné au chevet des enfants à l’hôpital général de Matadi.",
+          "en": "A drawing, a smile: I drew at the bedside of children at Matadi General Hospital."
+        }
+      },
+      {
         "t": "wall",
         "figs": [
           {
@@ -611,6 +618,13 @@ export const SECTIONS: Section[] = [
         }
       },
       {
+        "t": "p",
+        "text": {
+          "fr": "Échange avec les étudiants des Beaux-Arts de Kinshasa autour du dessin et de la bande dessinée.",
+          "en": "A talk with students at the Kinshasa Academy of Fine Arts about drawing and comics."
+        }
+      },
+      {
         "t": "wall",
         "figs": [
           {
@@ -690,6 +704,13 @@ export const SECTIONS: Section[] = [
         "text": {
           "fr": "Ateliers Isolele",
           "en": "Isolele workshops"
+        }
+      },
+      {
+        "t": "p",
+        "text": {
+          "fr": "Atelier sur les super-héros congolais : le dessin et la création de personnages avec les enfants.",
+          "en": "A workshop on Congolese superheroes: drawing and creating characters with children."
         }
       },
       {
@@ -805,6 +826,13 @@ export const SECTIONS: Section[] = [
         "text": {
           "fr": "Rencontres",
           "en": "Encounters"
+        }
+      },
+      {
+        "t": "p",
+        "text": {
+          "fr": "Dédicaces, bibliothèques et galeries : des rencontres avec les lecteurs et le public, à Nairobi et à la Bibliothèque nationale du Congo.",
+          "en": "Book signings, libraries and galleries: meeting readers and audiences in Nairobi and at the National Library of the Congo."
         }
       },
       {
