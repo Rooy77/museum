@@ -49,7 +49,7 @@ export default function MultiImageUpload({
     <div>
       <label className="text-xs font-medium text-[#7b8b84] uppercase tracking-wider block mb-1.5">{label}</label>
 
-      <div className="border-2 border-dashed border-[#e4e0d2] rounded-xl p-3 bg-[#f7f4ea]/60 transition hover:border-[#0d3b32]">
+      <div className="border-2 border-dashed border-[#e4e0d2] rounded-full p-3 bg-[#f7f4ea]/60 transition hover:border-[#0d3b32]">
         {images.length > 0 && (
           <div className="grid grid-cols-4 gap-2 mb-3">
             {images.map((url, i) => (
@@ -59,7 +59,7 @@ export default function MultiImageUpload({
                   alt={`Image ${i + 1}`}
                   width={160}
                   height={160}
-                  className="w-full h-20 object-cover rounded-lg"
+                  className="w-full h-20 object-cover rounded-full"
                 />
                 <button
                   type="button"
@@ -74,7 +74,7 @@ export default function MultiImageUpload({
           </div>
         )}
 
-        <label className="flex items-center justify-center gap-2 h-16 cursor-pointer hover:bg-[#efece0]/50 rounded-lg transition">
+        <label className="flex items-center justify-center gap-2 h-16 cursor-pointer hover:bg-[#efece0]/50 rounded-full transition">
           <Plus className="h-4 w-4 text-[#12241d]" />
           <span className="text-sm text-[#5f726a]">
             {uploading > 0

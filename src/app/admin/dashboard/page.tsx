@@ -13,6 +13,7 @@ import {
   Plus,
   ArrowUpRight,
   Box,
+  Newspaper,
   Layers,
 } from "lucide-react";
 
@@ -140,7 +141,7 @@ export default function DashboardPage() {
                   {card.label}
                 </p>
                 <span
-                  className={`flex h-9 w-9 items-center justify-center rounded-xl ${card.accent}`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-full ${card.accent}`}
                 >
                   <Icon className="h-4 w-4" />
                 </span>
@@ -179,6 +180,14 @@ export default function DashboardPage() {
               <Plus className="w-4 h-4" />
               Ajouter une galerie
             </Link>
+
+            <Link
+              href="/admin/news"
+              className="inline-flex items-center gap-2 bg-[#fffdf6] border border-[#e4e0d2] px-4 py-2.5 text-sm font-light text-[#3f534b] rounded-full transition hover:bg-[#f7f4ea]"
+            >
+              <Plus className="w-4 h-4" />
+              Ajouter une actualité
+            </Link>
           </div>
 
           <div className="mt-8">
@@ -205,7 +214,7 @@ export default function DashboardPage() {
           <div className="flex flex-col gap-2">
             <Link
               href="/admin/artworks"
-              className="flex items-center justify-between rounded-xl bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
+              className="flex items-center justify-between rounded-full bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
             >
               Gérer les œuvres
               <ArrowUpRight className="h-4 w-4" />
@@ -213,15 +222,23 @@ export default function DashboardPage() {
 
             <Link
               href="/admin/galleries"
-              className="flex items-center justify-between rounded-xl bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
+              className="flex items-center justify-between rounded-full bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
             >
               Gérer les galeries
               <ArrowUpRight className="h-4 w-4" />
             </Link>
 
             <Link
+              href="/admin/news"
+              className="flex items-center justify-between rounded-full bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
+            >
+              Gérer les actualités
+              <Newspaper className="h-4 w-4" />
+            </Link>
+
+            <Link
               href="/admin/settings"
-              className="flex items-center justify-between rounded-xl bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
+              className="flex items-center justify-between rounded-full bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
             >
               Emplacements 3D
               <Box className="h-4 w-4" />
@@ -229,7 +246,7 @@ export default function DashboardPage() {
 
             <Link
               href="/museum"
-              className="flex items-center justify-between rounded-xl bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
+              className="flex items-center justify-between rounded-full bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
             >
               Voir le musée
               <ArrowUpRight className="h-4 w-4" />

@@ -43,7 +43,7 @@ export default function ImageUpload({ onUpload, currentImage, label = "Image" }:
     <div>
       <label className="text-xs font-medium text-[#7b8b84] uppercase tracking-wider block mb-1.5">{label}</label>
 
-      <div className="border-2 border-dashed border-[#e4e0d2] rounded-xl overflow-hidden bg-[#f7f4ea]/60 transition hover:border-[#0d3b32]">
+      <div className="border-2 border-dashed border-[#e4e0d2] rounded-full overflow-hidden bg-[#f7f4ea]/60 transition hover:border-[#0d3b32]">
         {preview ? (
           <div className="relative">
             <Image
@@ -63,7 +63,7 @@ export default function ImageUpload({ onUpload, currentImage, label = "Image" }:
           </div>
         ) : (
           <label className="flex flex-col items-center justify-center h-32 cursor-pointer hover:bg-[#efece0]/50 transition">
-            <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-[#0d3b32] text-white">
+            <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#0d3b32] text-white">
               <ImagePlus className="h-4 w-4" />
             </span>
             <span className="text-sm text-[#5f726a]">

@@ -134,7 +134,7 @@ export default function GalleriesPage() {
   };
 
   const inputCls =
-    "w-full px-4 py-2.5 rounded-xl border border-[#e4e0d2] bg-[#f7f4ea]/60 text-sm text-[#12241d] placeholder:text-[#7b8b84] focus:border-[#0d3b32] focus:bg-[#fffdf6] focus:outline-none focus:ring-4 focus:ring-[#0d3b32]/10 transition";
+    "w-full px-4 py-2.5 rounded-full border border-[#e4e0d2] bg-[#f7f4ea]/60 text-sm text-[#12241d] placeholder:text-[#7b8b84] focus:border-[#0d3b32] focus:bg-[#fffdf6] focus:outline-none focus:ring-4 focus:ring-[#0d3b32]/10 transition";
   const labelCls = "text-xs font-medium text-[#7b8b84] uppercase tracking-wider block mb-1.5";
 
   return (
@@ -152,7 +152,7 @@ export default function GalleriesPage() {
         </div>
         <button
           onClick={openCreateForm}
-          className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 rounded-xl hover:bg-[#12241d] transition shadow-xs"
+          className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 rounded-full hover:bg-[#12241d] transition shadow-xs"
         >
           <Plus className="w-4 h-4" />
           Ajouter une galerie
@@ -160,7 +160,7 @@ export default function GalleriesPage() {
       </div>
 
       {error && (
-        <div className="mb-6 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+        <div className="mb-6 rounded-full border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
           {error}
         </div>
       )}
@@ -196,7 +196,7 @@ export default function GalleriesPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="rounded-xl bg-[#0d3b32] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#12241d] disabled:opacity-50"
+                  className="rounded-full bg-[#0d3b32] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#12241d] disabled:opacity-50"
                 >
                   {loading
                     ? "Enregistrement..."
@@ -207,7 +207,7 @@ export default function GalleriesPage() {
                 <button
                   type="button"
                   onClick={closeForm}
-                  className="rounded-xl bg-[#fffdf6] px-4 py-2.5 text-sm font-medium text-[#3f534b] border border-[#e4e0d2] transition hover:bg-[#f7f4ea]"
+                  className="rounded-full bg-[#fffdf6] px-4 py-2.5 text-sm font-medium text-[#3f534b] border border-[#e4e0d2] transition hover:bg-[#f7f4ea]"
                 >
                   Annuler
                 </button>
@@ -249,7 +249,7 @@ export default function GalleriesPage() {
                           onClick={() => openEditForm(gallery)}
                           aria-label={`Modifier ${gallery.name}`}
                           title="Modifier"
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#5f726a] transition hover:bg-[#efece0] hover:text-[#12241d] mr-2"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#5f726a] transition hover:bg-[#efece0] hover:text-[#12241d] mr-2"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -258,7 +258,7 @@ export default function GalleriesPage() {
                           onClick={() => handleDelete(gallery)}
                           aria-label={`Supprimer ${gallery.name}`}
                           title="Supprimer"
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-red-400 transition hover:bg-red-50 hover:text-red-600"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-red-400 transition hover:bg-red-50 hover:text-red-600"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

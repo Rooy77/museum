@@ -1281,6 +1281,48 @@
 .modalVideo {
   margin-top: 1rem;
 }
+.partage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0.5rem 0 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(18, 36, 29, 0.12);
+}
+.partageTitre {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+.partageLiens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.partageBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(18, 36, 29, 0.15);
+  background: var(--sable);
+  color: var(--primaire);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.partageBtn:hover {
+  background: var(--primaire);
+  color: var(--sable);
+  border-color: var(--primaire);
+}
 
 /* Pied de page */
 .pied {

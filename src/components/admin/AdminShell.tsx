@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   Palette,
   Building2,
+  Newspaper,
   Box,
   LogOut,
   Menu,
@@ -27,6 +28,7 @@ const NAV = [
   { label: "Vue d'ensemble", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Œuvres", href: "/admin/artworks", icon: Palette },
   { label: "Galeries", href: "/admin/galleries", icon: Building2 },
+  { label: "Actualités", href: "/admin/news", icon: Newspaper },
   { label: "Emplacements 3D", href: "/admin/settings", icon: Box },
 ];
 
@@ -148,7 +150,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           {/* Brand Logo */}
           <div className="flex items-center justify-between mb-10">
             <Link href="/admin/dashboard" className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-[#0d3b32] rounded-xl flex items-center justify-center text-white font-serif font-bold text-lg shadow-xs">
+              <div className="w-9 h-9 bg-[#0d3b32] rounded-full flex items-center justify-center text-white font-serif font-bold text-lg shadow-xs">
                 P
               </div>
               <div>
@@ -182,7 +184,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 group ${
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm transition-all duration-200 group ${
                     active
                       ? "bg-[#0d3b32] text-white font-medium shadow-sm"
                       : "text-[#5f726a] hover:bg-[#efece0]/80 hover:text-[#12241d]"
@@ -213,7 +215,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             type="button"
             onClick={openProfile}
             aria-label="Ouvrir le profil"
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#f7f4ea] hover:bg-[#efece0] transition-colors text-left"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-full bg-[#f7f4ea] hover:bg-[#efece0] transition-colors text-left"
           >
             <div className="w-8 h-8 shrink-0 rounded-full bg-[#0d3b32] text-white flex items-center justify-center text-xs font-medium">
               {initials}
@@ -236,14 +238,14 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         {/* Top Mobile Header */}
         <header className="lg:hidden bg-[#fffdf6] border-b border-[#e4e0d2]/80 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 bg-[#0d3b32] rounded-lg flex items-center justify-center text-white font-serif font-bold text-sm">
+            <div className="w-7 h-7 bg-[#0d3b32] rounded-full flex items-center justify-center text-white font-serif font-bold text-sm">
               P
             </div>
             <span className="font-semibold text-sm">              Plachiki Museum</span>
           </div>
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="p-2 rounded-lg text-[#3f534b] hover:bg-[#efece0]"
+            className="p-2 rounded-full text-[#3f534b] hover:bg-[#efece0]"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -287,7 +289,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                     type="button"
                     onClick={closeProfile}
                     aria-label="Fermer"
-                    className="p-1.5 rounded-lg text-[#7b8b84] hover:text-[#12241d] hover:bg-[#efece0]"
+                    className="p-1.5 rounded-full text-[#7b8b84] hover:text-[#12241d] hover:bg-[#efece0]"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -302,7 +304,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                       setProfileError(null);
                       setProfileView("settings");
                     }}
-                    className="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-[#12241d] bg-[#f7f4ea] hover:bg-[#efece0] transition-colors"
+                    className="w-full flex items-center gap-3 px-3.5 py-3 rounded-full text-sm font-medium text-[#12241d] bg-[#f7f4ea] hover:bg-[#efece0] transition-colors"
                   >
                     <Settings className="w-4 h-4 text-[#5f726a]" />
                     <span>Paramétrer le profil</span>
@@ -311,7 +313,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 transition-colors"
+                    className="w-full flex items-center gap-3 px-3.5 py-3 rounded-full text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 transition-colors"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>Se déconnecter</span>
@@ -329,7 +331,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                       setProfileView("menu");
                     }}
                     aria-label="Retour"
-                    className="p-1.5 rounded-lg text-[#5f726a] hover:text-[#12241d] hover:bg-[#efece0]"
+                    className="p-1.5 rounded-full text-[#5f726a] hover:text-[#12241d] hover:bg-[#efece0]"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -340,7 +342,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                     type="button"
                     onClick={closeProfile}
                     aria-label="Fermer"
-                    className="ml-auto p-1.5 rounded-lg text-[#7b8b84] hover:text-[#12241d] hover:bg-[#efece0]"
+                    className="ml-auto p-1.5 rounded-full text-[#7b8b84] hover:text-[#12241d] hover:bg-[#efece0]"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -359,7 +361,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                       type="email"
                       value={user?.email || ""}
                       disabled
-                      className="w-full rounded-xl border border-[#e4e0d2] bg-[#f7f4ea] px-3.5 py-2.5 text-sm text-[#5f726a]"
+                      className="w-full rounded-full border border-[#e4e0d2] bg-[#f7f4ea] px-3.5 py-2.5 text-sm text-[#5f726a]"
                     />
                   </div>
 
@@ -376,7 +378,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                       value={nameInput}
                       onChange={(event) => setNameInput(event.target.value)}
                       placeholder="Votre nom"
-                      className="w-full rounded-xl border border-[#e4e0d2] bg-[#fffdf6] px-3.5 py-2.5 text-sm text-[#12241d] outline-none focus:border-[#0d3b32]"
+                      className="w-full rounded-full border border-[#e4e0d2] bg-[#fffdf6] px-3.5 py-2.5 text-sm text-[#12241d] outline-none focus:border-[#0d3b32]"
                     />
                   </div>
                 </div>
@@ -396,14 +398,14 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                     type="button"
                     onClick={closeProfile}
                     disabled={saving}
-                    className="flex-1 rounded-xl border border-[#e4e0d2] px-4 py-2.5 text-sm font-medium text-[#3f534b] hover:bg-[#f7f4ea] transition-colors disabled:opacity-50"
+                    className="flex-1 rounded-full border border-[#e4e0d2] px-4 py-2.5 text-sm font-medium text-[#3f534b] hover:bg-[#f7f4ea] transition-colors disabled:opacity-50"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="flex-1 rounded-xl bg-[#0d3b32] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#12241d] transition-colors disabled:opacity-50"
+                    className="flex-1 rounded-full bg-[#0d3b32] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#12241d] transition-colors disabled:opacity-50"
                   >
                     {saving ? "Enregistrement..." : "Enregistrer"}
                   </button>

@@ -260,7 +260,7 @@ export default function ArtworksPage() {
     galleries.find((g) => g.id === id)?.name || "—";
 
   const inputCls =
-    "w-full px-4 py-2.5 rounded-xl bg-[#f7f4ea]/60 text-sm text-[#12241d] placeholder:text-[#7b8b84] focus:border-[#0d3b32] focus:bg-[#fffdf6] focus:outline-none focus:ring-4 focus:ring-[#0d3b32]/10 transition";
+    "w-full px-4 py-2.5 rounded-full bg-[#f7f4ea]/60 text-sm text-[#12241d] placeholder:text-[#7b8b84] focus:border-[#0d3b32] focus:bg-[#fffdf6] focus:outline-none focus:ring-4 focus:ring-[#0d3b32]/10 transition";
   const labelCls =
     "text-xs font-medium text-[#7b8b84] uppercase tracking-wider block mb-1.5";
 
@@ -284,7 +284,7 @@ export default function ArtworksPage() {
         <button
           type="button"
           onClick={openCreateForm}
-          className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 rounded-xl hover:bg-[#12241d] transition shadow-xs self-start sm:self-auto"
+          className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 rounded-full hover:bg-[#12241d] transition shadow-xs self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           Ajouter une œuvre
@@ -293,7 +293,7 @@ export default function ArtworksPage() {
 
       {/* MESSAGE D'ERREUR */}
       {error && (
-        <div className="mb-6 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+        <div className="mb-6 rounded-full border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
           {error}
         </div>
       )}
@@ -508,7 +508,7 @@ export default function ArtworksPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="rounded-xl bg-[#0d3b32] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#12241d] disabled:opacity-50"
+                  className="rounded-full bg-[#0d3b32] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#12241d] disabled:opacity-50"
                 >
                   {loading
                     ? "Enregistrement..."
@@ -520,7 +520,7 @@ export default function ArtworksPage() {
                 <button
                   type="button"
                   onClick={closeForm}
-                  className="rounded-xl bg-[#fffdf6] px-4 py-2.5 text-sm font-medium text-[#3f534b] border border-[#e4e0d2] transition hover:bg-[#f7f4ea]"
+                  className="rounded-full bg-[#fffdf6] px-4 py-2.5 text-sm font-medium text-[#3f534b] border border-[#e4e0d2] transition hover:bg-[#f7f4ea]"
                 >
                   Annuler
                 </button>
@@ -606,7 +606,7 @@ export default function ArtworksPage() {
                           onClick={() => openEditForm(artwork)}
                           aria-label={`Modifier ${artwork.title}`}
                           title="Modifier"
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#5f726a] transition hover:bg-[#efece0] hover:text-[#12241d] mr-2"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#5f726a] transition hover:bg-[#efece0] hover:text-[#12241d] mr-2"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -615,7 +615,7 @@ export default function ArtworksPage() {
                           onClick={() => handleDelete(artwork.id)}
                           aria-label={`Supprimer ${artwork.title}`}
                           title="Supprimer"
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-red-400 transition hover:bg-red-50 hover:text-red-600"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-red-400 transition hover:bg-red-50 hover:text-red-600"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

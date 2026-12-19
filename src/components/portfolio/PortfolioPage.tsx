@@ -10,6 +10,9 @@ import {
 } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { collection, getDocs } from "firebase/firestore";
+import { getFirebase } from "@/lib/firebase";
+import { NEWS_TAGS, type NewsItem } from "@/lib/news";
 import styles from "./portfolio.module.css";
 import {
   CONTACT,
@@ -289,17 +292,16 @@ function Blocks({
 }
 
 // Actualité : les blocs sont regroupés en événements, façon « temps forts »
-type Evenement = { title: L; desc?: L; figs: Fig[]; video?: string };
+type Evenement = {
+  title: L;
+  desc?: L;
+  figs: Fig[];
+  video?: string;
+  tagKey?: string;
+};
 
 // Mot-clé et couleur propre à chaque actualité
-const ACTU_TAGS: { label: L; cls: string }[] = [
-  { label: { fr: "Solidarité", en: "Solidarity" }, cls: "actuTagRose" },
-  { label: { fr: "Livre", en: "Books" }, cls: "actuTagSafran" },
-  { label: { fr: "Rencontre", en: "Talk" }, cls: "actuTagMenthe" },
-  { label: { fr: "Atelier", en: "Workshop" }, cls: "actuTagEmeraude" },
-  { label: { fr: "Live", en: "Live" }, cls: "actuTagSafran" },
-  { label: { fr: "Dédicace", en: "Signing" }, cls: "actuTagRose" },
-];
+const ACTU_TAGS = NEWS_TAGS;
 
 function groupesActualite(blocks: Block[]): Evenement[] {
   const evs: Evenement[] = [];
@@ -313,20 +315,47 @@ function groupesActualite(blocks: Block[]): Evenement[] {
   return evs;
 }
 
+// Convertit les actualités Firestore en événements d'affichage
+function newsEnEvenements(items: NewsItem[]): Evenement[] {
+  return items.map((n) => {
+    const titreFr = n.title || "";
+    const titreEn = n.titleEn || titreFr;
+    const srcs = [n.image, ...(n.images || [])].filter(Boolean) as string[];
+    const figs: Fig[] = Array.from(new Set(srcs)).map((src) => ({
+      src,
+      w: 1200,
+      h: 800,
+      alt: titreFr,
+      caption: { fr: titreFr, en: titreEn },
+    }));
+    const descFr = n.description || "";
+    const descEn = n.descriptionEn || descFr;
+    return {
+      title: { fr: titreFr, en: titreEn },
+      desc: descFr || descEn ? { fr: descFr, en: descEn } : undefined,
+      figs,
+      video: n.video || undefined,
+      tagKey: n.tag,
+    };
+  });
+}
+
 function Actualites({
-  blocks,
+  evs,
   onOpen,
 }: {
-  blocks: Block[];
+  evs: Evenement[];
   onOpen: (m: Modale) => void;
 }) {
   const lang = useLang();
-  const evs = groupesActualite(blocks);
   return (
     <div className={styles.actuGrille}>
       {evs.map((ev, i) => {
         const img = ev.figs[0];
-        const tag = ACTU_TAGS[i % ACTU_TAGS.length];
+        const tag = ev.tagKey
+          ? ACTU_TAGS.find((t) => t.key === ev.tagKey) ??
+            ACTU_TAGS[i % ACTU_TAGS.length]
+          : ACTU_TAGS[i % ACTU_TAGS.length];
         return (
           <button
             type="button"
@@ -367,6 +396,62 @@ function Actualites({
   );
 }
 
+// Boutons de partage affichés dans la modale d'une actualité
+function Partage({ titre }: { titre: string }) {
+  const [copie, setCopie] = useState(false);
+  const url =
+    typeof window !== "undefined"
+      ? `${window.location.origin}${window.location.pathname}#actualite`
+      : "";
+  const texte = `${titre} — Plachiki Benali`;
+  const reseaux = [
+    {
+      nom: "WhatsApp",
+      href: `https://wa.me/?text=${encodeURIComponent(`${texte} ${url}`)}`,
+    },
+    {
+      nom: "Facebook",
+      href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+    },
+    {
+      nom: "X",
+      href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(texte)}`,
+    },
+    {
+      nom: "LinkedIn",
+      href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+    },
+  ];
+  const copier = async () => {
+    try {
+      await navigator.clipboard.writeText(`${texte} ${url}`);
+      setCopie(true);
+      window.setTimeout(() => setCopie(false), 2000);
+    } catch {}
+  };
+  return (
+    <div className={styles.partage}>
+      <span className={styles.partageTitre}>Partager</span>
+      <div className={styles.partageLiens}>
+        {reseaux.map((r) => (
+          <a
+            key={r.nom}
+            className={styles.partageBtn}
+            href={r.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {r.nom}
+          </a>
+        ))}
+        <button type="button" className={styles.partageBtn} onClick={copier}>
+          {copie ? "Lien copié" : "Copier le lien"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // Le ruban qui défile sous le hero
 const RIBBON: { strong: boolean; t: L }[] = [
   { strong: true, t: { fr: "Illustration", en: "Illustration" } },
@@ -403,6 +488,7 @@ export default function PortfolioPage() {
   const [active, setActive] = useState("accueil");
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [light, setLight] = useState<Fig | null>(null);
+  const [news, setNews] = useState<NewsItem[] | null>(null);
   const [modale, setModale] = useState<Modale | null>(null);
   const [modaleFermeture, setModaleFermeture] = useState(false);
   const [lightFermeture, setLightFermeture] = useState(false);
@@ -410,6 +496,32 @@ export default function PortfolioPage() {
   const [unlocked, setUnlocked] = useState(false);
   const [surHero, setSurHero] = useState(true);
   const dialogRef = useRef<HTMLDialogElement>(null);
+
+  // Actualités publiées depuis l'admin (repli sur les données statiques)
+  useEffect(() => {
+    let active = true;
+    const charger = async () => {
+      try {
+        if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) return;
+        const { db } = getFirebase();
+        const snap = await getDocs(collection(db, "news"));
+        const data = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        })) as NewsItem[];
+        const publies = data
+          .filter((n) => (n.status || "published") === "published")
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        if (active && publies.length > 0) setNews(publies);
+      } catch (err) {
+        console.error("Erreur chargement des actualités :", err);
+      }
+    };
+    void charger();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Langue mémorisée d'une visite à l'autre
   useEffect(() => {
@@ -870,7 +982,10 @@ export default function PortfolioPage() {
           >
             <Title t={s.title} />
             {s.id === "actualite" ? (
-              <Actualites blocks={s.blocks} onOpen={setModale} />
+              <Actualites
+                evs={news ? newsEnEvenements(news) : groupesActualite(s.blocks)}
+                onOpen={setModale}
+              />
             ) : s.id === "bd" ? (
               <BandeDessinee
                 blocks={s.blocks}
@@ -1004,6 +1119,9 @@ export default function PortfolioPage() {
                   preload="metadata"
                   src={modale.video}
                 />
+              )}
+              {modale.kind === "actu" && (
+                <Partage titre={modale.title[lang]} />
               )}
               {modale.kind === "case" && (
                 <p className={styles.modalTexte}>

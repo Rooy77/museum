@@ -58,7 +58,7 @@ export default function SettingsPage() {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="rounded-2xl bg-[#fffdf6] p-6 border border-[#e4e0d2]/70 shadow-2xs">
             <div className="mb-4 flex items-start justify-between">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#efece0] text-[#12241d]">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center bg-[#efece0] text-[#12241d]">
                 <Box className="w-5 h-5" />
               </div>
             </div>

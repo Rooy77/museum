@@ -127,7 +127,7 @@ export default function LoginPage() {
     <main className="min-h-screen bg-[#f7f4ea] text-[#12241d] flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-[#fffdf6] rounded-2xl p-8">
         <div className="mb-8">
-          <div className="w-10 h-10 bg-[#0d3b32] rounded-xl flex items-center justify-center text-white font-serif font-bold text-lg shadow-xs mb-4">
+          <div className="w-10 h-10 bg-[#0d3b32] rounded-full flex items-center justify-center text-white font-serif font-bold text-lg shadow-xs mb-4">
             P
           </div>
 
@@ -142,7 +142,7 @@ export default function LoginPage() {
 
         <div className="space-y-4">
           {error && (
-            <p className="rounded-xl bg-red-50 px-3 py-3 text-sm text-red-600">
+            <p className="rounded-full bg-red-50 px-3 py-3 text-sm text-red-600">
               {error}
             </p>
           )}
