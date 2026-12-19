@@ -11,7 +11,7 @@ const aminute = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://museum-two-eta.vercel.app"),
+  metadataBase: new URL("https://plachikimuseum.vercel.app/"),
 
   title: {
     default: "Plachiki Museum | Musée virtuel",
