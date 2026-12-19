@@ -12,7 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { collection, getDocs } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
-import { NEWS_TAGS, type NewsItem } from "@/lib/news";
+import { NEWS_TAGS, slugify, type NewsItem } from "@/lib/news";
 import styles from "./portfolio.module.css";
 import {
   CONTACT,
@@ -160,7 +160,7 @@ function Figure({
 
 type Modale =
   | { kind: "case"; figs: Fig[]; desc: L }
-  | { kind: "actu"; title: L; desc?: L; figs: Fig[]; video?: string };
+  | { kind: "actu"; id: string; title: L; desc?: L; figs: Fig[]; video?: string };
 
 // Bande dessinée : toutes les couvertures sur une seule rangée horizontale
 type BdItem = { title: L; figs: Fig[]; desc?: L };
@@ -293,6 +293,7 @@ function Blocks({
 
 // Actualité : les blocs sont regroupés en événements, façon « temps forts »
 type Evenement = {
+  id: string;
   title: L;
   desc?: L;
   figs: Fig[];
@@ -306,7 +307,7 @@ const ACTU_TAGS = NEWS_TAGS;
 function groupesActualite(blocks: Block[]): Evenement[] {
   const evs: Evenement[] = [];
   for (const b of blocks) {
-    if (b.t === "h3") evs.push({ title: b.text, figs: [] });
+    if (b.t === "h3") evs.push({ id: slugify(b.text.fr), title: b.text, figs: [] });
     else if (!evs.length) continue;
     else if (b.t === "p") evs[evs.length - 1].desc = b.text;
     else if (b.t === "wall") evs[evs.length - 1].figs.push(...b.figs);
@@ -331,6 +332,7 @@ function newsEnEvenements(items: NewsItem[]): Evenement[] {
     const descFr = n.description || "";
     const descEn = n.descriptionEn || descFr;
     return {
+      id: n.id,
       title: { fr: titreFr, en: titreEn },
       desc: descFr || descEn ? { fr: descFr, en: descEn } : undefined,
       figs,
@@ -442,11 +444,11 @@ function IconeCopie() {
 }
 
 // Boutons de partage affichés dans la modale d'une actualité
-function Partage({ titre }: { titre: string }) {
+function Partage({ titre, lang, id }: { titre: string; lang: Lang; id: string }) {
   const [copie, setCopie] = useState(false);
   const url =
     typeof window !== "undefined"
-      ? `${window.location.origin}${window.location.pathname}#actualite`
+      ? `${window.location.origin}/actualites/${encodeURIComponent(id)}`
       : "";
   const texte = `${titre} — Plachiki Benali`;
   const reseaux = [
@@ -480,7 +482,7 @@ function Partage({ titre }: { titre: string }) {
   };
   return (
     <div className={styles.partage}>
-      <span className={styles.partageTitre}>Partager</span>
+      <span className={styles.partageTitre}>{lang === "fr" ? "Partager" : "Share"}</span>
       <div className={styles.partageLiens}>
         {reseaux.map((r) => (
           <a
@@ -496,7 +498,13 @@ function Partage({ titre }: { titre: string }) {
         ))}
         <button type="button" className={styles.partageBtn} onClick={copier}>
           {copie ? <IconeCopie /> : <IconeLien />}
-          {copie ? "Lien copié" : "Copier le lien"}
+          {copie
+            ? lang === "fr"
+              ? "Lien copié"
+              : "Link copied"
+            : lang === "fr"
+              ? "Copier le lien"
+              : "Copy link"}
         </button>
       </div>
     </div>
@@ -533,7 +541,7 @@ function Ribbon() {
   );
 }
 
-export default function PortfolioPage() {
+export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
   const [lang, setLang] = useState<Lang>("fr");
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState("accueil");
@@ -573,6 +581,24 @@ export default function PortfolioPage() {
       active = false;
     };
   }, []);
+
+  // Lien direct vers une actualité : on ouvre sa modale
+  const [actuOuverte, setActuOuverte] = useState(false);
+  useEffect(() => {
+    if (!actuId || actuOuverte) return;
+    const section = SECTIONS.find((s) => s.id === "actualite");
+    const evs = news
+      ? newsEnEvenements(news)
+      : section
+        ? groupesActualite(section.blocks)
+        : [];
+    const ev = evs.find((e) => e.id === actuId);
+    if (!ev) return;
+    setActuOuverte(true);
+    setUnlocked(true);
+    setActive("actualite");
+    setModale({ kind: "actu", ...ev });
+  }, [actuId, news, actuOuverte]);
 
   // Langue mémorisée d'une visite à l'autre
   useEffect(() => {
@@ -1172,7 +1198,7 @@ export default function PortfolioPage() {
                 />
               )}
               {modale.kind === "actu" && (
-                <Partage titre={modale.title[lang]} />
+                <Partage titre={modale.title[lang]} lang={lang} id={modale.id} />
               )}
               {modale.kind === "case" && (
                 <p className={styles.modalTexte}>

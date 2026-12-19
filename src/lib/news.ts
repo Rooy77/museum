@@ -16,6 +16,16 @@ export const NEWS_TAGS: { key: NewsTagKey; label: { fr: string; en: string }; cl
   { key: "dedicace", label: { fr: "Dédicace", en: "Signing" }, cls: "actuTagRose" },
 ];
 
+// Transforme un titre en identifiant lisible pour une URL
+export function slugify(texte: string): string {
+  return texte
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export interface NewsItem {
   id: string;
   title: string;
