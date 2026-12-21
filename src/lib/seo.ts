@@ -11,9 +11,10 @@ export const PERSON_NAME = "Plachiki Benali";
 export const PERSON_ID = `${SITE_URL}/#plachiki-benali`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
-export const HOME_TITLE = "Plachiki Benali, artiste visuel, auteur et illustrateur";
+export const HOME_TITLE =
+  "Plachiki Benali, illustrateur jeunesse, auteur de bande dessinée et peintre";
 export const HOME_DESCRIPTION =
-  "Portfolio de Plachiki Benali, artiste visuel, auteur de bande dessinée et illustrateur à Goma (RDC).";
+  "Plachiki Benali, illustrateur jeunesse, auteur de bandes dessinées et peintre congolais autodidacte à Goma (RDC). Portfolio, livres et collaborations.";
 export const MUSEUM_TITLE = "Musée virtuel en 3D";
 export const MUSEUM_DESCRIPTION =
   "Visitez le musée virtuel 3D de Plachiki Benali : entrez dans les salles, observez les œuvres de près et découvrez leurs histoires.";
@@ -30,13 +31,25 @@ export const KEYWORDS = [
   "Plachiki",
   "artiste visuel",
   "artiste congolais",
+  "artiste autodidacte",
   "Goma",
   "RD Congo",
   "auteur de bande dessinée",
   "illustrateur",
+  "illustrateur jeunesse",
+  "peintre",
   "peinture",
   "fresque",
   "albums jeunesse",
+  "maisons d’édition",
+  "éditions Akoma Mba",
+  "éditions Calebasse",
+  "éditions Le Francolin",
+  "éditions Kryseïs",
+  "Keyfram",
+  "eKitabu",
+  "Isolele",
+  "Agapao-Vision",
   "Prix Kelly Ntep 2024",
   "Toponi Yo",
   "Noa tome 1",
@@ -142,6 +155,17 @@ export function books(): BookInfo[] {
   return out;
 }
 
+// Liste des collaborations reprise du bloc « À propos » (pays · éditeur)
+export function collaborations(): string[] {
+  const apropos = SECTIONS.find((s) => s.id === "apropos");
+  if (!apropos?.bio) return [];
+  const out: string[] = [];
+  for (const b of apropos.bio.blocks) {
+    if (b.t === "ul") out.push(...b.items.map((it) => it.fr));
+  }
+  return out;
+}
+
 export function tagLabel(item: NewsItem): string | undefined {
   return NEWS_TAGS.find((t) => t.key === item.tag)?.label.fr;
 }
@@ -156,9 +180,9 @@ export function personJsonLd() {
     alternateName: ["Plachiki", "Plachiki BENALI"],
     url: `${SITE_URL}/`,
     image: absoluteUrl("/portfolio/03-plachiki-benali.jpg"),
-    jobTitle: "Artiste visuel, auteur de bande dessinée et illustrateur",
+    jobTitle: "Illustrateur jeunesse, auteur de bande dessinée et peintre",
     description:
-      "Plachiki Benali, né en 2005, est un artiste visuel, auteur de bande dessinée et illustrateur basé à Goma, en République démocratique du Congo. Lauréat du Prix Kelly Ntep 2024.",
+      "Plachiki Benali, né en 2005, est un artiste congolais autodidacte : illustrateur jeunesse, auteur de bandes dessinées et peintre. Depuis Goma, en République démocratique du Congo, il collabore avec des maisons d’édition en Afrique et à l’international. Sa première bande dessinée, Toponi Yo, est parue en France en 2025. Lauréat du Prix Kelly Ntep 2024.",
     birthDate: "2005",
     address: {
       "@type": "PostalAddress",
@@ -171,6 +195,7 @@ export function personJsonLd() {
     award: "Prix Kelly Ntep 2024",
     knowsAbout: [
       "Illustration",
+      "Illustration jeunesse",
       "Bande dessinée",
       "Peinture",
       "Fresque murale",
@@ -182,7 +207,7 @@ export function personJsonLd() {
     sameAs: SOCIALS.filter((s) => s.profil).map((s) => s.url),
     hasOccupation: {
       "@type": "Occupation",
-      name: "Artiste visuel, auteur de bande dessinée et illustrateur",
+      name: "Illustrateur jeunesse, auteur de bande dessinée et peintre",
     },
   };
 }
