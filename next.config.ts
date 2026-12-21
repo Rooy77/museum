@@ -26,3 +26,5 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+// En-tête COOP pour autoriser la popup Google (connexion admin).
