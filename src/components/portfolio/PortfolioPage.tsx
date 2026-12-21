@@ -248,6 +248,16 @@ function Blocks({
                 <T t={b.text} />
               </p>
             );
+          case "ul":
+            return (
+              <ul key={i}>
+                {b.items.map((it, j) => (
+                  <li key={j}>
+                    <T t={it} />
+                  </li>
+                ))}
+              </ul>
+            );
           case "wall":
             return (
               <div className={styles.mur} key={i}>

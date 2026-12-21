@@ -23,6 +23,10 @@ export async function GET() {
       for (const b of s.bio.blocks) {
         if (b.t === "p" || b.t === "h3") {
           lines.push(`- ${b.text.fr} / ${b.text.en}`);
+        } else if (b.t === "ul") {
+          for (const it of b.items) {
+            lines.push(`- ${it.fr} / ${it.en}`);
+          }
         }
       }
     }

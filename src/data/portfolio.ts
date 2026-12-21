@@ -6,6 +6,7 @@ export type Fig = { src: string; w: number; h: number; alt: string; caption: L }
 export type Block =
   | { t: "p"; text: L }
   | { t: "h3"; text: L }
+  | { t: "ul"; items: L[] }
   | { t: "wall"; figs: Fig[] }
   | { t: "case"; figs: Fig[]; desc: L }
   | { t: "video"; src: string };
@@ -134,15 +135,36 @@ export const SECTIONS: Section[] = [
         {
           "t": "p",
           "text": {
-            "fr": "Né en 2005, je vis à Goma, en République démocratique du Congo. Prix Kelly Ntep 2024.",
-            "en": "Born in 2005, I live in Goma, Democratic Republic of the Congo. Kelly Ntep Prize 2024."
+            "fr": "Artiste congolais autodidacte, je suis illustrateur jeunesse, auteur de bandes dessinées et peintre.",
+            "en": "Self-taught Congolese artist, I am a children’s illustrator, comics author and painter."
           }
         },
         {
           "t": "p",
           "text": {
-            "fr": "Je me sens vivant quand je crée. J’aime raconter ce qui se dit sans mots.",
-            "en": "I feel alive when I create. I love telling what is said without words."
+            "fr": "Depuis Goma, en République démocratique du Congo, je collabore avec des maisons d’édition en Afrique et à l’international.",
+            "en": "From Goma, in the Democratic Republic of the Congo, I work with publishing houses in Africa and abroad."
+          }
+        },
+        {
+          "t": "p",
+          "text": {
+            "fr": "Ma première bande dessinée, Toponi Yo, est parue en France en 2025.",
+            "en": "My first comic book, Toponi Yo, was published in France in 2025."
+          }
+        },
+        {
+          "t": "p",
+          "text": {
+            "fr": "À travers mes dessins et mes peintures, je raconte la vie, dans toute sa force et sa fragilité. L’humain, les émotions, les racines et la transmission sont au cœur de mon univers artistique.",
+            "en": "Through my drawings and my paintings, I tell life, in all its strength and fragility. People, emotions, roots and passing things on are at the heart of my artistic world."
+          }
+        },
+        {
+          "t": "p",
+          "text": {
+            "fr": "Mon regard se nourrit de mon quotidien, de mes rencontres et de mes découvertes. Je dessine et je peins pour transmettre des histoires et des émotions, rapprocher les cultures et transporter ceux qui découvrent mes images vers d’autres imaginaires.",
+            "en": "My eye is fed by my daily life, my encounters and my discoveries. I draw and I paint to pass on stories and emotions, bring cultures closer and carry those who discover my images towards other imaginaries."
           }
         },
         {
@@ -153,11 +175,37 @@ export const SECTIONS: Section[] = [
           }
         },
         {
-          "t": "p",
-          "text": {
-            "fr": "Akoma Mba (Cameroun), Calebasse (Côte d’Ivoire), Le Francolin (Djibouti), Kryseïs (France), Alliance française de Nairobi, eKitabu (Kenya), Isolele (USA/RDC), Laurence Mariane (Guadeloupe), Keyfram (Paris).",
-            "en": "Akoma Mba (Cameroon), Calebasse (Ivory Coast), Le Francolin (Djibouti), Kryseïs (France), Alliance française Nairobi, eKitabu (Kenya), Isolele (USA/DRC), Laurence Mariane (Guadeloupe), Keyfram (Paris)."
-          }
+          "t": "ul",
+          "items": [
+            {
+              "fr": "Cameroun · Éditions Akoma Mba",
+              "en": "Cameroon · Éditions Akoma Mba"
+            },
+            {
+              "fr": "Côte d’Ivoire · Éditions Calebasse",
+              "en": "Ivory Coast · Éditions Calebasse"
+            },
+            {
+              "fr": "Djibouti · Éditions Le Francolin",
+              "en": "Djibouti · Éditions Le Francolin"
+            },
+            {
+              "fr": "France · Éditions Kryseïs – Keyfram",
+              "en": "France · Éditions Kryseïs – Keyfram"
+            },
+            {
+              "fr": "Guadeloupe · Laurence Mariane",
+              "en": "Guadeloupe · Laurence Mariane"
+            },
+            {
+              "fr": "Kenya · Alliance française de Nairobi – eKitabu",
+              "en": "Kenya · Alliance française de Nairobi – eKitabu"
+            },
+            {
+              "fr": "RDC · Agapao-Vision – Isolele",
+              "en": "DRC · Agapao-Vision – Isolele"
+            }
+          ]
         }
       ]
     },
