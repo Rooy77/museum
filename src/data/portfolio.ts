@@ -900,3 +900,33 @@ export const CONTACT = {
   phoneLabel: "+243 975 214 219",
   social: "Facebook, Instagram, LinkedIn : Plachiki BENALI",
 };
+
+export type SocialKey = "facebook" | "instagram" | "tiktok" | "x";
+
+// Profils officiels du réseau social ("profil" est vrai seulement pour un vrai compte)
+export const SOCIALS: { key: SocialKey; nom: string; url: string; profil?: boolean }[] = [
+  {
+    key: "facebook",
+    nom: "Facebook",
+    url: "https://www.facebook.com/plamedi.iragi.1",
+    profil: true,
+  },
+  {
+    key: "instagram",
+    nom: "Instagram",
+    url: "https://www.instagram.com/plachikibenali/",
+    profil: true,
+  },
+  {
+    key: "tiktok",
+    nom: "TikTok",
+    url: "https://www.tiktok.com/@plachikibenali",
+    profil: true,
+  },
+  // Aucun compte X confirmé : lien vers la recherche X (à remplacer par le profil)
+  {
+    key: "x",
+    nom: "X",
+    url: "https://x.com/search?q=Plachiki%20Benali",
+  },
+];

@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PortfolioPage from "@/components/portfolio/PortfolioPage";
+import JsonLd from "@/components/seo/JsonLd";
 import { getNewsItem } from "@/lib/news-server";
+import {
+  OG_IMAGE,
+  SITE_NAME,
+  absoluteUrl,
+  newsJsonLd,
+  tagLabel,
+} from "@/lib/seo";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -15,22 +23,51 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const desc = actu.description || actu.descriptionEn || undefined;
   const image = actu.image || actu.images?.[0];
   const ogTitle = `${titre} — Plachiki Benali`;
+  const canonical = `/actualites/${encodeURIComponent(actu.id)}`;
+  const tag = tagLabel(actu);
   return {
     title: titre,
     description: desc,
-    alternates: { canonical: `/actualites/${encodeURIComponent(actu.id)}` },
+    keywords: [
+      titre,
+      "Plachiki Benali",
+      "Plachiki",
+      "actualité",
+      ...(tag ? [tag] : []),
+    ],
+    alternates: { canonical },
+    authors: [{ name: "Plachiki Benali", url: "/" }],
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
     openGraph: {
       title: ogTitle,
       description: desc,
-      url: `/actualites/${encodeURIComponent(actu.id)}`,
+      url: canonical,
+      siteName: SITE_NAME,
+      locale: "fr_FR",
       type: "article",
-      images: image ? [{ url: image, alt: titre }] : undefined,
+      ...(actu.createdAt ? { publishedTime: actu.createdAt } : {}),
+      ...(actu.updatedAt || actu.createdAt
+        ? { modifiedTime: actu.updatedAt || actu.createdAt }
+        : {}),
+      images: image
+        ? [{ url: image, alt: titre }]
+        : [OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: ogTitle,
       description: desc,
-      images: image ? [image] : undefined,
+      images: image ? [image] : [OG_IMAGE.url],
     },
   };
 }
@@ -41,5 +78,11 @@ export default async function ActualitePage({ params }: Props) {
   if (!actu) {
     notFound();
   }
-  return <PortfolioPage actuId={actu.id} />;
+  const url = absoluteUrl(`/actualites/${encodeURIComponent(actu.id)}`);
+  return (
+    <>
+      <JsonLd data={newsJsonLd(actu, url)} />
+      <PortfolioPage actuId={actu.id} />
+    </>
+  );
 }

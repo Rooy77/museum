@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import styles from "@/components/portfolio/portfolio.module.css";
 
 export const metadata: Metadata = {
   title: "Page introuvable",
   description: "La page que vous cherchez n’existe pas ou a été déplacée.",
+  robots: { index: false, follow: true },
 };
 
 export default function NotFound() {
@@ -38,12 +40,12 @@ export default function NotFound() {
       <p className="mt-3 max-w-md font-text text-smoke leading-relaxed">
         La page que vous cherchez n’existe pas ou a été déplacée.
       </p>
-      <a
+      <Link
         href="/"
         className="mt-8 inline-flex items-center gap-3 rounded-full bg-safran text-primaire font-display font-medium text-sm px-6 py-3 hover:bg-primaire hover:text-safran transition-colors"
       >
         Retour à l’accueil
-      </a>
+      </Link>
     </main>
   );
 }

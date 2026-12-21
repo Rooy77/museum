@@ -23,6 +23,7 @@ export default function MuseumScene() {
 
   return (
     <div className="site relative w-screen h-screen bg-wall">
+      <h1 className="sr-only">Musée virtuel en 3D — Plachiki Museum</h1>
       <Canvas camera={{ fov: 70, position: [0, 7, 11] }}>
         <color attach="background" args={["#f7f4ea"]} />
         <ambientLight intensity={0.8} />

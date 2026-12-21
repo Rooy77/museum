@@ -435,6 +435,10 @@
   line-height: 1.5;
   color: rgba(247, 244, 234, 0.55);
 }
+.overlayBas .reseaux {
+  margin-top: 0.35rem;
+  justify-content: center;
+}
 .overlay :focus-visible {
   outline-color: var(--safran);
 }
@@ -519,6 +523,28 @@
   .hero {
     padding: 7rem 0 3rem;
   }
+}
+.heroFond {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.heroFond img {
+  object-fit: cover;
+  object-position: center 35%;
+  opacity: 0.09;
+}
+.heroFond::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(13, 59, 50, 0.75) 0%,
+    rgba(13, 59, 50, 0.2) 55%,
+    rgba(13, 59, 50, 0) 100%
+  );
 }
 .heroDeco {
   position: absolute;
@@ -1350,6 +1376,46 @@
   margin: 0;
   font-size: 1.05rem;
   line-height: 1.8;
+}
+.reseaux {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.6rem;
+}
+.reseau {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(247, 244, 234, 0.3);
+  background: rgba(247, 244, 234, 0.06);
+  color: var(--sable);
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+.reseau svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.reseau:hover {
+  background: var(--safran);
+  border-color: var(--safran);
+  color: var(--primaire);
+  transform: translateY(-2px);
+}
+.pied a.reseau,
+.pied a.reseau:hover {
+  text-decoration: none;
+  color: var(--sable);
+}
+.pied a.reseau:hover {
+  color: var(--primaire);
 }
 .pied a {
   color: inherit;

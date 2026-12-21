@@ -6,6 +6,7 @@ type FsValue = {
   stringValue?: string;
   integerValue?: string;
   doubleValue?: number;
+  timestampValue?: string;
   arrayValue?: { values?: FsValue[] };
 };
 
@@ -17,6 +18,12 @@ function fsStrings(v?: FsValue): string[] | undefined {
   return v?.arrayValue?.values
     ?.map((x) => x.stringValue)
     .filter((x): x is string => typeof x === "string");
+}
+
+function fsDate(v?: FsValue): string | undefined {
+  if (typeof v?.timestampValue !== "string") return undefined;
+  const d = new Date(v.timestampValue);
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 }
 
 // Lit un document Firestore au format REST
@@ -36,6 +43,8 @@ function docToNews(id: string, fields: Record<string, FsValue>): NewsItem {
     video: fsString(fields.video),
     order,
     status: fsString(fields.status),
+    createdAt: fsDate(fields.createdAt),
+    updatedAt: fsDate(fields.updatedAt),
   };
 }
 
@@ -84,6 +93,33 @@ export function staticNewsItems(): NewsItem[] {
     }
   }
   return items;
+}
+
+// Liste des actualités publiées (sitemap, llms.txt) : Firestore d'abord, puis statiques
+export async function listNewsItems(): Promise<NewsItem[]> {
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  if (projectId && apiKey) {
+    try {
+      const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/news?pageSize=200&key=${apiKey}`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (res.ok) {
+        const json = (await res.json()) as {
+          documents?: { name?: string; fields?: Record<string, FsValue> }[];
+        };
+        const items = (json.documents ?? [])
+          .filter((d) => d.name && d.fields)
+          .map((d) => docToNews(d.name!.split("/").pop()!, d.fields!))
+          .filter((n) => (n.status || "published") === "published");
+        if (items.length) {
+          return items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        }
+      }
+    } catch {
+      // Repli sur les actualités statiques
+    }
+  }
+  return staticNewsItems();
 }
 
 // Cherche une actualité publiée par son identifiant (Firestore d'abord, puis statique)

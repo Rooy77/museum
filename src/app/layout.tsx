@@ -1,6 +1,15 @@
-
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import JsonLd from "@/components/seo/JsonLd";
+import {
+  KEYWORDS,
+  OG_IMAGE,
+  PERSON_NAME,
+  SITE_NAME,
+  SITE_URL,
+  personJsonLd,
+  websiteJsonLd,
+} from "@/lib/seo";
 import "./globals.css";
 
 const aminute = localFont({
@@ -10,36 +19,61 @@ const aminute = localFont({
   fallback: ["system-ui", "sans-serif"],
 });
 
+const defaultDescription =
+  "Explorez Plachiki Museum, un musée virtuel immersif en 3D. Découvrez les œuvres et les collections. Explore Plachiki Museum, an immersive 3D virtual museum.";
+
+const googleVerification =
+  process.env.GOOGLE_SITE_VERIFICATION ||
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://plachikimuseum.vercel.app/"),
+  metadataBase: new URL(SITE_URL),
 
   title: {
     default: "Plachiki Museum | Musée virtuel",
     template: "%s | Plachiki Museum",
   },
 
-  description:
-    "Explorez Plachiki Museum, un musée virtuel immersif en 3D. Découvrez les œuvres et les collections. Explore Plachiki Museum, an immersive 3D virtual museum.",
+  description: defaultDescription,
 
-  applicationName: "Plachiki Museum",
+  keywords: KEYWORDS,
+
+  applicationName: SITE_NAME,
+
+  authors: [
+    { name: PERSON_NAME, url: `${SITE_URL}/` },
+  ],
+  creator: PERSON_NAME,
+  publisher: PERSON_NAME,
+  category: "Art",
+  generator: "Next.js",
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+
+  // Code de vérification Google Search Console (variable d'environnement Vercel)
+  ...(googleVerification
+    ? { verification: { google: googleVerification } }
+    : {}),
 
   openGraph: {
     title: "Plachiki Museum | Musée virtuel en 3D",
-    description:
-      "Découvrez Plachiki Museum, explorez les collections et les œuvres dans un univers immersif en 3D. Discover our collections in an immersive 3D experience.",
+    description: defaultDescription,
     url: "/",
-    siteName: "Plachiki Museum",
+    siteName: SITE_NAME,
     locale: "fr_FR",
     alternateLocale: ["en_US"],
     type: "website",
-    images: [
-      {
-        url: "/images/museum-preview.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Plachiki Museum - Musée virtuel en 3D",
-      },
-    ],
+    images: [OG_IMAGE],
   },
 
   twitter: {
@@ -47,7 +81,7 @@ export const metadata: Metadata = {
     title: "Plachiki Museum | Virtual Museum",
     description:
       "Explore Plachiki Museum, discover artworks and collections in an immersive 3D virtual museum.",
-    images: ["/images/museum-preview.jpg"],
+    images: [OG_IMAGE.url],
   },
 
   icons: {
@@ -67,6 +101,11 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#0d3b32",
+  colorScheme: "light",
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -74,7 +113,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr" className={aminute.variable}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [websiteJsonLd(), personJsonLd()],
+          }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

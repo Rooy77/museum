@@ -53,4 +53,6 @@ export interface NewsItem {
   video?: string;
   order?: number;
   status?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }

@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
+
+export const metadata: Metadata = {
+  title: "Administration",
+  robots: { index: false, follow: false },
+};
 
 const poppins = Poppins({
   subsets: ["latin"],
