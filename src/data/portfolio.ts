@@ -122,9 +122,9 @@ export const SECTIONS: Section[] = [
     },
     "bio": {
       "portrait": {
-        "src": "/portfolio/03-plachiki-benali.jpg",
-        "w": 967,
-        "h": 953,
+        "src": "/portfolio/2147a71d41.jpg",
+        "w": 783,
+        "h": 900,
         "alt": "Plachiki Benali",
         "caption": {
           "fr": "Plachiki Benali",
