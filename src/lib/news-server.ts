@@ -1,6 +1,5 @@
 // Lecture d'une actualité côté serveur : sert à créer l'aperçu du lien partagé
-import { SECTIONS } from "@/data/portfolio";
-import { hashId, type NewsItem } from "./news";
+import { staticNewsItems, isNewsTagKey, type NewsItem, type NewsTagKey } from "./news";
 
 type FsValue = {
   stringValue?: string;
@@ -37,7 +36,10 @@ function docToNews(id: string, fields: Record<string, FsValue>): NewsItem {
     titleEn: fsString(fields.titleEn),
     description: fsString(fields.description),
     descriptionEn: fsString(fields.descriptionEn),
-    tag: fsString(fields.tag) as NewsItem["tag"],
+    tag: (() => {
+      const value = fsString(fields.tag);
+      return value && isNewsTagKey(value) ? value : undefined;
+    })(),
     image: fsString(fields.image),
     images: fsStrings(fields.images),
     video: fsString(fields.video),
@@ -66,34 +68,6 @@ async function fetchFirestoreNews(id: string): Promise<NewsItem | null> {
   }
 }
 
-// Actualités statiques du portfolio, avec un identifiant tiré du titre français
-export function staticNewsItems(): NewsItem[] {
-  const section = SECTIONS.find((s) => s.id === "actualite");
-  if (!section) return [];
-  const items: NewsItem[] = [];
-  for (const b of section.blocks) {
-    if (b.t === "h3") {
-      items.push({
-        id: hashId(b.text.fr),
-        title: b.text.fr,
-        titleEn: b.text.en,
-        status: "published",
-      });
-    } else if (!items.length) {
-      continue;
-    } else if (b.t === "p") {
-      const it = items[items.length - 1];
-      it.description = b.text.fr;
-      it.descriptionEn = b.text.en;
-    } else if (b.t === "wall") {
-      const it = items[items.length - 1];
-      if (!it.image && b.figs[0]) it.image = b.figs[0].src;
-    } else if (b.t === "video") {
-      items[items.length - 1].video = b.src;
-    }
-  }
-  return items;
-}
 
 // Liste des actualités publiées (sitemap, llms.txt) : Firestore d'abord, puis statiques
 export async function listNewsItems(): Promise<NewsItem[]> {

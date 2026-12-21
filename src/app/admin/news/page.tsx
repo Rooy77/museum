@@ -13,9 +13,10 @@ import {
 } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import AdminShell from "@/components/admin/AdminShell";
-import ImageUpload from "@/components/admin/ImageUpload";
-import MultiImageUpload from "@/components/admin/MultiImageUpload";
-import { NEWS_TAGS, type NewsItem, type NewsTagKey } from "@/lib/news";
+import { NEWS_TAGS, staticNewsItems } from "@/lib/news";
+import { isNewsTagKey } from "@/types/news";
+import type { News, NewsTagKey } from "@/types/news";
+import FolderUpload from "@/components/admin/FolderUpload";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 
 interface NewsForm {
@@ -45,10 +46,11 @@ const emptyForm: NewsForm = {
 };
 
 export default function NewsPage() {
-  const [items, setItems] = useState<NewsItem[]>([]);
+  const [items, setItems] = useState<News[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [form, setForm] = useState<NewsForm>(emptyForm);
   const [error, setError] = useState("");
 
@@ -60,7 +62,7 @@ export default function NewsPage() {
       const data = snap.docs.map((d) => ({
         id: d.id,
         ...d.data(),
-      })) as NewsItem[];
+      })) as News[];
       data.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       setItems(data);
     } catch (err) {
@@ -82,14 +84,14 @@ export default function NewsPage() {
     setError("");
   };
 
-  const openEditForm = (item: NewsItem) => {
+  const openEditForm = (item: News) => {
     setEditingId(item.id);
     setForm({
       title: item.title || "",
       titleEn: item.titleEn || "",
       description: item.description || "",
       descriptionEn: item.descriptionEn || "",
-      tag: (item.tag || "solidarite") as NewsTagKey,
+      tag: item.tag || "solidarite",
       image: item.image || "",
       images: Array.isArray(item.images) ? item.images : [],
       video: item.video || "",
@@ -150,7 +152,7 @@ export default function NewsPage() {
     }
   };
 
-  const handleDelete = async (item: NewsItem) => {
+  const handleDelete = async (item: News) => {
     if (
       !confirm(
         `Supprimer l'actualité « ${item.title} » ? Cette action est définitive.`
@@ -167,6 +169,46 @@ export default function NewsPage() {
     } catch (err) {
       console.error("Erreur suppression actualité :", err);
       setError("Impossible de supprimer cette actualité.");
+    }
+  };
+
+  const handleImportStatic = async () => {
+    if (importing) return;
+    setImporting(true);
+    setError("");
+    try {
+      const { db } = getFirebase();
+      const existing = await getDocs(collection(db, "news"));
+      const existingTitles = new Set(
+        existing.docs.map((d) => (d.data() as { title?: string }).title)
+      );
+      const toImport = staticNewsItems().filter(
+        (n) => !existingTitles.has(n.title)
+      );
+      for (const n of toImport) {
+        await addDoc(collection(db, "news"), {
+          title: n.title,
+          titleEn: n.titleEn || "",
+          description: n.description || "",
+          descriptionEn: n.descriptionEn || "",
+          tag: n.tag || "solidarite",
+          image: n.image || "",
+          images: [],
+          video: n.video || "",
+          order: 0,
+          status: "published",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await fetchItems();
+    } catch (err) {
+      console.error("Erreur import des actualités :", err);
+      setError(
+        "Impossible d'importer les actualités. Vérifie tes règles Firestore."
+      );
+    } finally {
+      setImporting(false);
     }
   };
 
@@ -245,12 +287,12 @@ export default function NewsPage() {
                 <label className={labelCls}>Mot-clé</label>
                 <select
                   value={form.tag}
-                  onChange={(e) =>
-                    setForm((p) => ({
-                      ...p,
-                      tag: e.target.value as NewsTagKey,
-                    }))
-                  }
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (isNewsTagKey(value)) {
+                      setForm((p) => ({ ...p, tag: value }));
+                    }
+                  }}
                   className={`${inputCls} bg-[#fffdf6]`}
                 >
                   {NEWS_TAGS.map((t) => (
@@ -302,7 +344,8 @@ export default function NewsPage() {
               </div>
 
               <div className="md:col-span-2">
-                <ImageUpload
+                <FolderUpload
+                  folder="news"
                   label="Image de couverture (celle de la tuile)"
                   currentImage={form.image}
                   onUpload={(url) => setForm((p) => ({ ...p, image: url }))}
@@ -310,7 +353,9 @@ export default function NewsPage() {
               </div>
 
               <div className="md:col-span-2">
-                <MultiImageUpload
+                <FolderUpload
+                  folder="news"
+                  multiple
                   label="Autres images (affichées dans la modale)"
                   images={form.images}
                   onChange={(urls) => setForm((p) => ({ ...p, images: urls }))}
@@ -373,8 +418,29 @@ export default function NewsPage() {
                 Aucune actualité pour l&apos;instant.
               </p>
               <p className="mt-1 text-xs text-[#7b8b84]">
-                Commence par ajouter une actualité.
+                La collection Firestore « news » est créée automatiquement au
+                premier enregistrement. Tu peux aussi importer les actualités déjà
+                présentes sur le site.
               </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleImportStatic}
+                  disabled={importing}
+                  className="rounded-full bg-[#fffdf6] px-4 py-2.5 text-sm font-medium text-[#3f534b] border border-[#e4e0d2] transition hover:bg-[#f7f4ea] disabled:opacity-50"
+                >
+                  {importing
+                    ? "Import en cours..."
+                    : "Importer les actualités existantes"}
+                </button>
+                <button
+                  type="button"
+                  onClick={openCreateForm}
+                  className="rounded-full bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 transition hover:bg-[#12241d]"
+                >
+                  Ajouter une actualité
+                </button>
+              </div>
             </div>
           ) : (
             <div className="overflow-x-auto">

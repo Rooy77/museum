@@ -1,12 +1,12 @@
-// Actualités du portfolio : modèle partagé entre l'admin et le site public
-export type NewsTagKey =
-  | "solidarite"
-  | "livre"
-  | "rencontre"
-  | "atelier"
-  | "live"
-  | "dedicace";
+import { SECTIONS } from "@/data/portfolio";
+import type { News, NewsTagKey } from "@/types/news";
+import { isNewsTagKey } from "@/types/news";
 
+export type NewsItem = News;
+export type { News, NewsTagKey };
+export { isNewsTagKey };
+
+// Actualités du portfolio : modèle partagé entre l'admin et le site public
 export const NEWS_TAGS: { key: NewsTagKey; label: { fr: string; en: string }; cls: string }[] = [
   { key: "solidarite", label: { fr: "Solidarité", en: "Solidarity" }, cls: "actuTagRose" },
   { key: "livre", label: { fr: "Livre", en: "Books" }, cls: "actuTagSafran" },
@@ -41,18 +41,31 @@ export function hashId(texte: string): string {
   return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
 }
 
-export interface NewsItem {
-  id: string;
-  title: string;
-  titleEn?: string;
-  description?: string;
-  descriptionEn?: string;
-  tag?: NewsTagKey;
-  image?: string;
-  images?: string[];
-  video?: string;
-  order?: number;
-  status?: string;
-  createdAt?: string;
-  updatedAt?: string;
+// Actualités statiques du portfolio, avec un identifiant tiré du titre français
+export function staticNewsItems(): NewsItem[] {
+  const section = SECTIONS.find((s) => s.id === "actualite");
+  if (!section) return [];
+  const items: NewsItem[] = [];
+  for (const b of section.blocks) {
+    if (b.t === "h3") {
+      items.push({
+        id: hashId(b.text.fr),
+        title: b.text.fr,
+        titleEn: b.text.en,
+        status: "published",
+      });
+    } else if (!items.length) {
+      continue;
+    } else if (b.t === "p") {
+      const it = items[items.length - 1];
+      it.description = b.text.fr;
+      it.descriptionEn = b.text.en;
+    } else if (b.t === "wall") {
+      const it = items[items.length - 1];
+      if (!it.image && b.figs[0]) it.image = b.figs[0].src;
+    } else if (b.t === "video") {
+      items[items.length - 1].video = b.src;
+    }
+  }
+  return items;
 }

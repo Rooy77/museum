@@ -7,23 +7,33 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+// Dossiers autorisés dans Cloudinary : onema-museum/<dossier>
+const ALLOWED_FOLDERS = ["artworks", "news"];
+const MAX_SIZE = 10 * 1024 * 1024; // 10 Mo
+
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
-    const file = formData.get("file") as File;
+    const file = formData.get("file") as File | null;
+    const folder = String(formData.get("folder") ?? "artworks");
 
     if (!file) {
       return NextResponse.json({ error: "Aucun fichier reçu" }, { status: 400 });
     }
+    if (!ALLOWED_FOLDERS.includes(folder)) {
+      return NextResponse.json({ error: "Dossier non autorisé" }, { status: 400 });
+    }
+    if (file.size > MAX_SIZE) {
+      return NextResponse.json({ error: "Fichier trop lourd (10 Mo max)" }, { status: 413 });
+    }
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    const buffer = Buffer.from(await file.arrayBuffer());
 
     const result = await new Promise((resolve, reject) => {
       cloudinary.uploader
         .upload_stream(
           {
-            folder: "plachiki-museum/artworks",
+            folder: `onema-museum/${folder}`,
             transformation: [{ quality: "auto", fetch_format: "auto" }],
           },
           (error, result) => {
@@ -35,7 +45,6 @@ export async function POST(request: NextRequest) {
     });
 
     const uploadResult = result as { secure_url: string; public_id: string };
-
     return NextResponse.json({
       url: uploadResult.secure_url,
       publicId: uploadResult.public_id,

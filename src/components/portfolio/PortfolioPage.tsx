@@ -634,7 +634,8 @@ export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
           .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
         if (active && publies.length > 0) setNews(publies);
       } catch (err) {
-        console.error("Erreur chargement des actualités :", err);
+        // Collection absente ou accès refusé : on garde les actualités statiques
+        console.warn("Actualités Firestore indisponibles, repli statique.", err);
       }
     };
     void charger();
