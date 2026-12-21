@@ -1,11 +1,11 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import {
   GoogleAuthProvider,
   onAuthStateChanged,
-  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
 } from "firebase/auth";
 import { getFirebase } from "@/lib/firebase";
@@ -38,6 +38,29 @@ function GoogleLogo() {
   );
 }
 
+function describeError(err: unknown): string {
+  const code = (err as { code?: string }).code;
+  if (code === "auth/popup-blocked") {
+    return "Le navigateur a bloqué la fenêtre Google. Autorise les pop-ups puis réessaie.";
+  }
+  if (code === "auth/unauthorized-domain") {
+    return "Ce domaine n'est pas autorisé dans Firebase Authentication.";
+  }
+  if (code === "auth/operation-not-allowed") {
+    return "La connexion Google n'est pas activée dans Firebase.";
+  }
+  if (code === "auth/network-request-failed") {
+    return "Problème de connexion. Vérifie ton réseau.";
+  }
+  if (
+    code === "auth/popup-closed-by-user" ||
+    code === "auth/cancelled-popup-request"
+  ) {
+    return "La connexion Google a été interrompue. Consulte la console pour identifier la cause.";
+  }
+  return `Erreur de connexion : ${code ?? "inconnue"}. Consulte la console.`;
+}
+
 export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -56,6 +79,22 @@ export default function LoginPage() {
       }
     });
 
+    getRedirectResult(auth)
+      .then((result) => {
+        if (!result?.user) return;
+        const mail = (result.user.email ?? "").trim().toLowerCase();
+        if (ADMIN_EMAIL && mail !== ADMIN_EMAIL) {
+          signOut(auth);
+          setError("Ce compte Google n'a pas accès à l'administration.");
+          return;
+        }
+        router.replace("/admin/dashboard");
+      })
+      .catch((err) => {
+        console.error("Erreur authentification Google :", err);
+        setError(describeError(err));
+      });
+
     return unsubscribe;
   }, [router]);
 
@@ -66,55 +105,11 @@ export default function LoginPage() {
     try {
       const { auth } = getFirebase();
       const provider = new GoogleAuthProvider();
-
-      provider.setCustomParameters({
-        prompt: "select_account",
-      });
-
-      const result = await signInWithPopup(auth, provider);
-      const mail = (result.user.email ?? "").trim().toLowerCase();
-
-      if (ADMIN_EMAIL && mail !== ADMIN_EMAIL) {
-        await signOut(auth);
-        setError(
-          "Ce compte Google n'a pas accès à l'administration."
-        );
-        return;
-      }
-
-      router.replace("/admin/dashboard");
+      provider.setCustomParameters({ prompt: "select_account" });
+      await signInWithRedirect(auth, provider);
     } catch (err) {
-      const firebaseError = err as {
-        code?: string;
-        message?: string;
-      };
-
-      console.error("Erreur authentification Google :", {
-        code: firebaseError.code,
-        message: firebaseError.message,
-      });
-
-      const code = firebaseError.code;
-
-      if (code === "auth/popup-blocked") {
-        setError("Le navigateur a bloqué la fenêtre Google. Autorise les pop-ups puis réessaie.");
-      } else if (code === "auth/unauthorized-domain") {
-        setError("Ce domaine n'est pas autorisé dans Firebase Authentication.");
-      } else if (code === "auth/operation-not-allowed") {
-        setError("La connexion Google n'est pas activée dans Firebase.");
-      } else if (code === "auth/network-request-failed") {
-        setError("Problème de connexion. Vérifie ton réseau.");
-      } else if (
-        code === "auth/popup-closed-by-user" ||
-        code === "auth/cancelled-popup-request"
-      ) {
-        setError("La connexion Google a été interrompue. Consulte la console pour identifier la cause.");
-      } else {
-        setError(
-          `Erreur de connexion : ${code ?? "inconnue"}. Consulte la console.`
-        );
-      }
-    } finally {
+      console.error("Erreur authentification Google :", err);
+      setError(describeError(err));
       setLoading(false);
     }
   };
