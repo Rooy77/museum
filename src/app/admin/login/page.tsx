@@ -84,29 +84,35 @@ export default function LoginPage() {
 
       router.replace("/admin/dashboard");
     } catch (err) {
-      const code = (err as { code?: string }).code;
+      const firebaseError = err as {
+        code?: string;
+        message?: string;
+      };
 
-      if (
+      console.error("Erreur authentification Google :", {
+        code: firebaseError.code,
+        message: firebaseError.message,
+      });
+
+      const code = firebaseError.code;
+
+      if (code === "auth/popup-blocked") {
+        setError("Le navigateur a bloqué la fenêtre Google. Autorise les pop-ups puis réessaie.");
+      } else if (code === "auth/unauthorized-domain") {
+        setError("Ce domaine n'est pas autorisé dans Firebase Authentication.");
+      } else if (code === "auth/operation-not-allowed") {
+        setError("La connexion Google n'est pas activée dans Firebase.");
+      } else if (code === "auth/network-request-failed") {
+        setError("Problème de connexion. Vérifie ton réseau.");
+      } else if (
         code === "auth/popup-closed-by-user" ||
         code === "auth/cancelled-popup-request"
       ) {
-        // L'utilisateur a fermé la fenêtre.
-      } else if (code === "auth/popup-blocked") {
-        setError(
-          "Le navigateur a bloqué la fenêtre Google. Autorise les pop-ups puis réessaie."
-        );
-      } else if (code === "auth/unauthorized-domain") {
-        setError(
-          "Ce domaine n'est pas autorisé dans Firebase Authentication."
-        );
-      } else if (code === "auth/operation-not-allowed") {
-        setError(
-          "La connexion Google n'est pas activée dans Firebase."
-        );
-      } else if (code === "auth/network-request-failed") {
-        setError("Problème de connexion. Vérifie ton réseau.");
+        setError("La connexion Google a été interrompue. Consulte la console pour identifier la cause.");
       } else {
-        setError("Connexion impossible pour le moment. Réessaie.");
+        setError(
+          `Erreur de connexion : ${code ?? "inconnue"}. Consulte la console.`
+        );
       }
     } finally {
       setLoading(false);
