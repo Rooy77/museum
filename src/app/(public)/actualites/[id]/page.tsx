@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import PortfolioPage from "@/components/portfolio/PortfolioPage";
 import JsonLd from "@/components/seo/JsonLd";
 import { getNewsItem } from "@/lib/news-server";
+import { getPortfolioPdf } from "@/lib/settings-server";
 import {
   OG_IMAGE,
   SITE_NAME,
@@ -79,10 +80,11 @@ export default async function ActualitePage({ params }: Props) {
     notFound();
   }
   const url = absoluteUrl(`/actualites/${encodeURIComponent(actu.id)}`);
+  const pdf = await getPortfolioPdf();
   return (
     <>
       <JsonLd data={newsJsonLd(actu, url)} />
-      <PortfolioPage actuId={actu.id} />
+      <PortfolioPage actuId={actu.id} pdfUrl={pdf?.url ?? null} />
     </>
   );
 }

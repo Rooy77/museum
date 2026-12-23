@@ -668,6 +668,48 @@
   gap: 0.75rem;
 }
 
+/* Bouton de téléchargement du portfolio PDF */
+.pdfActions {
+  margin-top: 1.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.btnPdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 9999px;
+  background: var(--safran);
+  color: var(--primaire) !important;
+  font-family: var(--font-aminute), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    transform 0.4s var(--ease-spring),
+    box-shadow 0.3s ease;
+}
+.btnPdf svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+.btnPdf:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 28px -18px rgba(13, 59, 50, 0.6);
+}
+.btnPdf:active {
+  transform: scale(0.97);
+}
+.pied a.btnPdf,
+.pied a.btnPdf:hover {
+  color: var(--primaire);
+  text-decoration: none;
+}
+
 /* Boutons en pilule */
 .btnPlein,
 .btnContour {

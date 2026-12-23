@@ -16,6 +16,7 @@ import {
   Building2,
   Newspaper,
   Box,
+  FileDown,
   LogOut,
   Menu,
   X,
@@ -29,6 +30,7 @@ const NAV = [
   { label: "Œuvres", href: "/admin/artworks", icon: Palette },
   { label: "Galeries", href: "/admin/galleries", icon: Building2 },
   { label: "Actualités", href: "/admin/news", icon: Newspaper },
+  { label: "Portfolio PDF", href: "/admin/portfolio", icon: FileDown },
   { label: "Emplacements 3D", href: "/admin/settings", icon: Box },
 ];
 

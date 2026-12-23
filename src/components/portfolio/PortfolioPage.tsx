@@ -93,6 +93,31 @@ function IconeCourriel() {
   );
 }
 
+function IconeTelecharger() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16" />
+    </svg>
+  );
+}
+
+// Bouton de téléchargement du portfolio PDF (affiché si un PDF est publié)
+function BoutonPdf() {
+  const lang = useLang();
+  return (
+    <div className={styles.pdfActions}>
+      <a className={styles.btnPdf} href="/api/portfolio-pdf">
+        <IconeTelecharger />
+        <span>
+          {lang === "fr"
+            ? "Télécharger le portfolio (PDF)"
+            : "Download the portfolio (PDF)"}
+        </span>
+      </a>
+    </div>
+  );
+}
+
 function IconeTelephone() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -602,7 +627,10 @@ function Ribbon() {
   );
 }
 
-export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
+export default function PortfolioPage({
+  actuId,
+  pdfUrl,
+}: { actuId?: string; pdfUrl?: string | null } = {}) {
   const [lang, setLang] = useState<Lang>("fr");
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState("accueil");
@@ -1149,6 +1177,7 @@ export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
                     onOpen={setLight}
                     onOpenCase={setModale}
                   />
+                  {pdfUrl && <BoutonPdf />}
                 </div>
               </div>
             ) : (
@@ -1176,6 +1205,7 @@ export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
               {CONTACT.social}
             </p>
             <ReseauxSociaux />
+            {pdfUrl && <BoutonPdf />}
             <div className={styles.piedBas}>
               <span>© {new Date().getFullYear()}</span>
               <Link href="/admin/login">Administration</Link>

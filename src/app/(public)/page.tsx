@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PortfolioPage from "@/components/portfolio/PortfolioPage";
 import JsonLd from "@/components/seo/JsonLd";
+import { getPortfolioPdf } from "@/lib/settings-server";
 import {
   HOME_DESCRIPTION,
   HOME_KEYWORDS,
@@ -35,11 +36,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const pdf = await getPortfolioPdf();
   return (
     <>
       <JsonLd data={homeJsonLd()} />
-      <PortfolioPage />
+      <PortfolioPage pdfUrl={pdf?.url ?? null} />
     </>
   );
 }
