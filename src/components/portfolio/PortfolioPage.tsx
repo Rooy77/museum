@@ -13,6 +13,11 @@ import Link from "next/link";
 import { collection, getDocs } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import { NEWS_TAGS, hashId, type NewsItem } from "@/lib/news";
+import {
+  isPortfolioWorkSection,
+  workBlocks,
+  type PortfolioWork,
+} from "@/lib/portfolio-works";
 import styles from "./portfolio.module.css";
 import {
   CONTACT,
@@ -126,7 +131,7 @@ function IconeTelephone() {
   );
 }
 
-const COL_GAUCHE = ["accueil", "apropos", "oeuvres"];
+const COL_GAUCHE = ["accueil", "apropos", "services", "oeuvres"];
 const COL_DROITE = ["actualite", "contact"];
 
 // Titre de section : le premier mot en grand et en couleur, les autres plus fins
@@ -637,6 +642,7 @@ export default function PortfolioPage({
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [light, setLight] = useState<Fig | null>(null);
   const [news, setNews] = useState<NewsItem[] | null>(null);
+  const [travaux, setTravaux] = useState<PortfolioWork[] | null>(null);
   const [modale, setModale] = useState<Modale | null>(null);
   const [modaleFermeture, setModaleFermeture] = useState(false);
   const [lightFermeture, setLightFermeture] = useState(false);
@@ -664,6 +670,35 @@ export default function PortfolioPage({
       } catch (err) {
         // Collection absente ou accès refusé : on garde les actualités statiques
         console.warn("Actualités Firestore indisponibles, repli statique.", err);
+      }
+    };
+    void charger();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Travaux des sections Illustration, Jeunesse, BD et Peinture publiés depuis l'admin
+  useEffect(() => {
+    let active = true;
+    const charger = async () => {
+      try {
+        if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) return;
+        const { db } = getFirebase();
+        const snap = await getDocs(collection(db, "portfolioWorks"));
+        const data = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((w) => {
+            const item = w as Partial<PortfolioWork>;
+            return isPortfolioWorkSection(item.section);
+          }) as PortfolioWork[];
+        const publies = data
+          .filter((w) => (w.status || "published") === "published")
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        if (active && publies.length > 0) setTravaux(publies);
+      } catch (err) {
+        // Collection absente ou accès refusé : on garde les images statiques
+        console.warn("Travaux Firestore indisponibles, repli statique.", err);
       }
     };
     void charger();
@@ -834,6 +869,17 @@ export default function PortfolioPage({
   // Une entrée du menu est active si elle-même ou une de ses sous-entrées l'est
   const estActif = (id: string, children?: { id: string }[]) =>
     active === id || !!children?.some((c) => c.id === active);
+
+  // Sections affichées : les travaux publiés depuis l'admin remplacent les images statiques
+  const sections = SECTIONS.map((s) => {
+    const items = isPortfolioWorkSection(s.id)
+      ? (travaux ?? []).filter((w) => w.section === s.id)
+      : [];
+    if (items.length) {
+      return { ...s, blocks: workBlocks(items), enRangee: true };
+    }
+    return { ...s, enRangee: s.id === "bd" };
+  });
 
   return (
     <LangContext.Provider value={lang}>
@@ -1149,7 +1195,7 @@ export default function PortfolioPage({
 
         <Ribbon />
 
-        {SECTIONS.map((s) => (
+        {sections.map((s) => (
           <section
             key={s.id}
             id={s.id}
@@ -1162,7 +1208,7 @@ export default function PortfolioPage({
                 evs={news ? newsEnEvenements(news) : groupesActualite(s.blocks)}
                 onOpen={setModale}
               />
-            ) : s.id === "bd" ? (
+            ) : s.enRangee ? (
               <BandeDessinee
                 blocks={s.blocks}
                 onOpen={setLight}
