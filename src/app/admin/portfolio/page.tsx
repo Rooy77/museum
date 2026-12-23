@@ -39,6 +39,26 @@ export default function PortfolioPdfPage() {
     void load();
   }, [load]);
 
+  // Supprime un PDF du dossier Cloudinary (ancien fichier ou fichier retiré).
+  const deleteCloudinaryPdf = async (idToken: string, url: string) => {
+    if (!url || !idToken) return false;
+    try {
+      const res = await fetch("/api/portfolio-pdf", {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ url }),
+      });
+      const data = (await res.json()) as { deleted?: boolean };
+      return !!data?.deleted;
+    } catch (err) {
+      console.warn("PDF Cloudinary non supprimé :", err);
+      return false;
+    }
+  };
+
   const handleFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -55,6 +75,7 @@ export default function PortfolioPdfPage() {
     }
 
     setUploading(true);
+    const oldUrl = pdfUrl;
     try {
       const { auth, db } = getFirebase();
       const idToken = await auth.currentUser?.getIdToken();
@@ -98,7 +119,13 @@ export default function PortfolioPdfPage() {
       );
       setPdfUrl(uploaded.secure_url);
       setFileName(file.name);
-      setMessage("PDF publié. Le bouton est visible sur le site.");
+      // Un seul PDF est conservé : on supprime l'ancien fichier sur Cloudinary.
+      const replaced = await deleteCloudinaryPdf(idToken, oldUrl);
+      setMessage(
+        replaced
+          ? "PDF publié. L'ancien fichier est remplacé."
+          : "PDF publié. Le bouton est visible sur le site."
+      );
     } catch (err) {
       console.error("Erreur upload PDF portfolio :", err);
       setError(
@@ -122,12 +149,14 @@ export default function PortfolioPdfPage() {
     setMessage("");
     setSaving(true);
     try {
-      const { db } = getFirebase();
+      const { auth, db } = getFirebase();
+      const idToken = (await auth.currentUser?.getIdToken()) ?? "";
       await setDoc(
         doc(db, "settings", "portfolio"),
         { pdfUrl: "", fileName: "", updatedAt: serverTimestamp() },
         { merge: true }
       );
+      await deleteCloudinaryPdf(idToken, pdfUrl);
       setPdfUrl("");
       setFileName("");
       setMessage("PDF retiré. Le bouton n'est plus affiché sur le site.");
@@ -282,7 +311,11 @@ export default function PortfolioPdfPage() {
               <span className="font-mono text-[#3f534b]">
                 onema-museum/documents
               </span>
-              . Le lien est enregistré dans Firestore, collection{" "}
+              . Un seul fichier est gardé : un nouvel envoi supprime l&apos;ancien
+              PDF. Vercel n&apos;autorise pas l&apos;écriture dans le dossier{" "}
+              <span className="font-mono text-[#3f534b]">public</span> à
+              l&apos;exécution, le fichier ne peut donc pas y être rangé. Le
+              lien est enregistré dans Firestore, collection{" "}
               <span className="font-mono text-[#3f534b]">settings</span>, document{" "}
               <span className="font-mono text-[#3f534b]">portfolio</span>. Le
               téléchargement passe par{" "}

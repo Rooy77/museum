@@ -1,6 +1,18 @@
-import { NextResponse } from "next/server";
+import { v2 as cloudinary } from "cloudinary";
+import { NextRequest, NextResponse } from "next/server";
 import { getPortfolioPdf } from "@/lib/settings-server";
-import { DEFAULT_PDF_NAME, cloudinaryDownloadUrl } from "@/lib/portfolio-download";
+import { isAdminRequest } from "@/lib/admin-auth";
+import {
+  DEFAULT_PDF_NAME,
+  cloudinaryDownloadUrl,
+  cloudinaryPdfPublicId,
+} from "@/lib/portfolio-download";
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 export const dynamic = "force-dynamic";
 
@@ -38,5 +50,39 @@ export async function GET() {
   } catch (error) {
     console.error("Téléchargement PDF portfolio :", error);
     return NextResponse.json({ error: "PDF indisponible" }, { status: 502 });
+  }
+}
+
+// Supprime un ancien PDF du portfolio sur Cloudinary (admin connecté uniquement).
+// Appelé après le remplacement du PDF ou son retrait, pour ne garder qu'un fichier.
+export async function DELETE(request: NextRequest) {
+  if (!(await isAdminRequest(request))) {
+    return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+  }
+
+  let url = "";
+  try {
+    const body = (await request.json()) as { url?: unknown };
+    url = typeof body.url === "string" ? body.url : "";
+  } catch {
+    return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
+  }
+
+  const publicId = cloudinaryPdfPublicId(url);
+  if (!publicId) {
+    // URL absente ou externe : rien à supprimer sur Cloudinary.
+    return NextResponse.json({ deleted: false });
+  }
+
+  try {
+    const res = await cloudinary.uploader.destroy(publicId, {
+      resource_type: "raw",
+      type: "upload",
+      invalidate: true,
+    });
+    return NextResponse.json({ deleted: res.result === "ok" });
+  } catch (error) {
+    console.error("Suppression ancien PDF portfolio :", error);
+    return NextResponse.json({ error: "Suppression impossible" }, { status: 502 });
   }
 }
