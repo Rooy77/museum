@@ -15,6 +15,7 @@ import {
   Box,
   Newspaper,
   Layers,
+  Images,
 } from "lucide-react";
 
 interface Stats {
@@ -188,6 +189,14 @@ export default function DashboardPage() {
               <Plus className="w-4 h-4" />
               Ajouter une actualité
             </Link>
+
+            <Link
+              href="/admin/portfolio-works"
+              className="inline-flex items-center gap-2 bg-[#fffdf6] border border-[#e4e0d2] px-4 py-2.5 text-sm font-light text-[#3f534b] rounded-full transition hover:bg-[#f7f4ea]"
+            >
+              <Plus className="w-4 h-4" />
+              Ajouter un travail
+            </Link>
           </div>
 
           <div className="mt-8">
@@ -234,6 +243,14 @@ export default function DashboardPage() {
             >
               Gérer les actualités
               <Newspaper className="h-4 w-4" />
+            </Link>
+
+            <Link
+              href="/admin/portfolio-works"
+              className="flex items-center justify-between rounded-full bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
+            >
+              Illustration, BD et peinture
+              <Images className="h-4 w-4" />
             </Link>
 
             <Link
