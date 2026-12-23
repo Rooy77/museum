@@ -191,7 +191,7 @@ function Figure({
 }
 
 type Modale =
-  | { kind: "case"; figs: Fig[]; desc: L }
+  | { kind: "case"; title?: L; figs: Fig[]; desc: L }
   | { kind: "actu"; id: string; title: L; desc?: L; figs: Fig[]; video?: string };
 
 // Bande dessinée : toutes les couvertures sur une seule rangée horizontale
@@ -229,7 +229,13 @@ function BandeDessinee({
         const fig = it.figs[0];
         if (!fig) return null;
         const ouvrir = it.desc
-          ? () => onOpenCase({ kind: "case", figs: it.figs, desc: it.desc! })
+          ? () =>
+              onOpenCase({
+                kind: "case",
+                title: it.title,
+                figs: it.figs,
+                desc: it.desc!,
+              })
           : () => onOpen(fig);
         return (
           <figure className={`${styles.oeuvre} ${styles.caseFig}`} key={i}>
@@ -1296,64 +1302,104 @@ export default function PortfolioPage({
             }
             onClick={() => setModaleFermeture(true)}
           >
-            <div
-              className={styles.modalCarte}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                className={styles.modalFermer}
-                onClick={() => setModaleFermeture(true)}
-                aria-label="Fermer"
+            {modale.kind === "actu" ? (
+              <div
+                className={styles.modalCarte}
+                onClick={(e) => e.stopPropagation()}
               >
-                <IconeFermer />
-              </button>
-              {modale.kind === "actu" && (
+                <button
+                  type="button"
+                  className={styles.modalFermer}
+                  onClick={() => setModaleFermeture(true)}
+                  aria-label="Fermer"
+                >
+                  <IconeFermer />
+                </button>
                 <h3 className={styles.modalTitre}>
                   <T t={modale.title} />
                 </h3>
-              )}
-              {modale.kind === "actu" && modale.desc && (
-                <p className={styles.modalTexte}>
-                  <T t={modale.desc} />
-                </p>
-              )}
-              <div
-                className={
-                  modale.kind === "case"
-                    ? styles.modalImages2
-                    : styles.modalImages
-                }
-              >
-                {modale.figs.map((f, i) => (
-                  <Image
-                    key={`${f.src}-${i}`}
-                    src={f.src}
-                    alt={f.alt}
-                    width={f.w}
-                    height={f.h}
-                    sizes="(min-width: 900px) 45vw, 90vw"
-                  />
-                ))}
-              </div>
-              {modale.kind === "actu" && modale.video && (
-                <video
-                  className={styles.modalVideo}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  src={modale.video}
-                />
-              )}
-              {modale.kind === "actu" && (
+                {modale.desc && (
+                  <p className={styles.modalTexte}>
+                    <T t={modale.desc} />
+                  </p>
+                )}
                 <Partage titre={modale.title[lang]} lang={lang} id={modale.id} />
-              )}
-              {modale.kind === "case" && (
-                <p className={styles.modalTexte}>
-                  <T t={modale.desc} />
-                </p>
-              )}
-            </div>
+                <div className={styles.modalImages}>
+                  {modale.figs.map((f, i) => (
+                    <Image
+                      key={`${f.src}-${i}`}
+                      src={f.src}
+                      alt={f.alt}
+                      width={f.w}
+                      height={f.h}
+                      sizes="(min-width: 900px) 45vw, 90vw"
+                    />
+                  ))}
+                </div>
+                {modale.video && (
+                  <video
+                    className={styles.modalVideo}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    src={modale.video}
+                  />
+                )}
+              </div>
+            ) : (
+              <div
+                className={`${styles.modalCarte} ${styles.modalCarteOeuvre}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  className={`${styles.modalFermer} ${styles.modalFermerOeuvre}`}
+                  onClick={() => setModaleFermeture(true)}
+                  aria-label="Fermer"
+                >
+                  <IconeFermer />
+                </button>
+                <div className={styles.oeuvreGrille}>
+                  {modale.figs[0] && (
+                    <div className={styles.oeuvreCouverture}>
+                      <Image
+                        src={modale.figs[0].src}
+                        alt={modale.figs[0].alt}
+                        width={modale.figs[0].w}
+                        height={modale.figs[0].h}
+                        sizes="(min-width: 820px) 50vw, 90vw"
+                      />
+                    </div>
+                  )}
+                  <div className={styles.oeuvreInfos}>
+                    {modale.title && (
+                      <h3 className={styles.oeuvreTitre}>
+                        <T t={modale.title} />
+                      </h3>
+                    )}
+                    {(modale.desc.fr.trim() || modale.desc.en.trim()) && (
+                      <p className={styles.oeuvreTexte}>
+                        <T t={modale.desc} />
+                      </p>
+                    )}
+                    {modale.figs.length > 1 && (
+                      <div className={styles.oeuvreSerie}>
+                        {modale.figs.slice(1).map((f, i) => (
+                          <Image
+                            key={`${f.src}-${i}`}
+                            src={f.src}
+                            alt={f.alt}
+                            width={f.w}
+                            height={f.h}
+                            sizes="(min-width: 820px) 22vw, 45vw"
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -18,6 +18,7 @@ import FolderUpload from "@/components/admin/FolderUpload";
 import {
   PORTFOLIO_WORK_SECTIONS,
   isPortfolioWorkSection,
+  staticPortfolioWorks,
   type PortfolioWork,
   type PortfolioWorkSection,
 } from "@/lib/portfolio-works";
@@ -52,6 +53,7 @@ export default function PortfolioWorksPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [form, setForm] = useState<WorkForm>(emptyForm);
   const [error, setError] = useState("");
 
@@ -162,6 +164,41 @@ export default function PortfolioWorksPage() {
     }
   };
 
+  // Importe les images fixes des sections du portfolio dans Firestore
+  const handleImportStatic = async () => {
+    if (importing) return;
+    setImporting(true);
+    setError("");
+    try {
+      const { db } = getFirebase();
+      const existing = await getDocs(collection(db, "portfolioWorks"));
+      const existingKeys = new Set(
+        existing.docs.map((d) => {
+          const data = d.data() as Partial<PortfolioWork>;
+          return `${data.section}|${(data.titleFr || "").trim()}`;
+        })
+      );
+      const toImport = staticPortfolioWorks().filter(
+        (w) => !existingKeys.has(`${w.section}|${w.titleFr.trim()}`)
+      );
+      for (const w of toImport) {
+        await addDoc(collection(db, "portfolioWorks"), {
+          ...w,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await fetchWorks();
+    } catch (err) {
+      console.error("Erreur import des travaux :", err);
+      setError(
+        "Impossible d'importer les images. Vérifie tes règles Firestore."
+      );
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const handleDelete = async (work: PortfolioWork) => {
     if (
       !confirm(
@@ -205,14 +242,26 @@ export default function PortfolioWorksPage() {
             {works.length} travail{works.length !== 1 ? "x" : ""}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreateForm}
-          className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 rounded-full hover:bg-[#12241d] transition shadow-xs self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          Ajouter un travail
-        </button>
+        <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={handleImportStatic}
+            disabled={importing}
+            className="inline-flex items-center gap-2 bg-[#fffdf6] border border-[#e4e0d2] px-4 py-2.5 text-sm font-medium text-[#3f534b] rounded-full transition hover:bg-[#f7f4ea] disabled:opacity-50"
+          >
+            {importing
+              ? "Import en cours..."
+              : "Importer les images existantes"}
+          </button>
+          <button
+            type="button"
+            onClick={openCreateForm}
+            className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 rounded-full hover:bg-[#12241d] transition shadow-xs"
+          >
+            <Plus className="w-4 h-4" />
+            Ajouter un travail
+          </button>
+        </div>
       </div>
 
       {error && (

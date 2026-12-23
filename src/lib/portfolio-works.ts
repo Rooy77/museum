@@ -1,6 +1,6 @@
 // Travaux des sections du portfolio (Illustration, Albums jeunesse, Bande dessinée, Peinture)
 // gérés depuis l'admin dans la collection Firestore `portfolioWorks`.
-import type { Block, Fig, L } from "@/data/portfolio";
+import { SECTIONS, type Block, type Fig, type L } from "@/data/portfolio";
 
 export const PORTFOLIO_WORK_SECTIONS = [
   { id: "illustration", label: { fr: "Illustration", en: "Illustration" } },
@@ -31,6 +31,62 @@ export interface PortfolioWork {
   status?: string;
   createdAt?: string;
   updatedAt?: string;
+}
+
+// Travaux statiques des sections du portfolio, pour l'import dans Firestore depuis l'admin
+// (bande dessinée : un travail par titre ; autres sections : un travail par image).
+export function staticPortfolioWorks(): Omit<PortfolioWork, "id">[] {
+  const works: Omit<PortfolioWork, "id">[] = [];
+  for (const s of SECTIONS) {
+    if (!isPortfolioWorkSection(s.id)) continue;
+    let ordre = 0;
+    const base = () => ({
+      section: s.id as PortfolioWorkSection,
+      descriptionFr: "",
+      descriptionEn: "",
+      coverImage: "",
+      images: [] as string[],
+      order: ordre++,
+      status: "published",
+    });
+
+    if (s.id === "bd") {
+      let courant: Omit<PortfolioWork, "id"> | null = null;
+      for (const b of s.blocks) {
+        if (b.t === "h3") {
+          courant = {
+            ...base(),
+            titleFr: b.text.fr,
+            titleEn: b.text.en,
+          };
+          works.push(courant);
+        } else if (!courant) {
+          continue;
+        } else if (b.t === "wall" || b.t === "case") {
+          const srcs = b.figs.map((f) => f.src);
+          if (!courant.coverImage) courant.coverImage = srcs.shift() ?? "";
+          courant.images = [...(courant.images ?? []), ...srcs];
+          if (b.t === "case") {
+            courant.descriptionFr = b.desc.fr;
+            courant.descriptionEn = b.desc.en;
+          }
+        }
+      }
+    } else {
+      for (const b of s.blocks) {
+        if (b.t !== "wall" && b.t !== "case") continue;
+        for (const f of b.figs) {
+          works.push({
+            ...base(),
+            titleFr: f.caption.fr,
+            titleEn: f.caption.en,
+            coverImage: f.src,
+          });
+        }
+      }
+    }
+  }
+  return works.filter((w) => w.coverImage);
 }
 
 // Transforme les travaux publiés en blocs d'affichage : titre, photo de couverture
