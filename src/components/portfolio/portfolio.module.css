@@ -1117,13 +1117,7 @@
   color: var(--blanc);
 }
 
-/* Bande dessinée : toutes les couvertures sur une rangée horizontale */
-.bdRangee {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 1.5rem;
-}
+/* Fiche œuvre : couverture dans la modale */
 .caseFig {
   flex: 1 1 16rem;
   max-width: 22rem;

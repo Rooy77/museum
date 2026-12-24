@@ -145,7 +145,7 @@ function IconeTelephone() {
   );
 }
 
-const COL_GAUCHE = ["accueil", "apropos", "services", "oeuvres"];
+const COL_GAUCHE = ["accueil", "apropos", "oeuvres"];
 
 // Travaux de démonstration du site, affichés tant qu'aucun travail n'est publié depuis l'admin
 const TRAVAUX_STATIQUES: PortfolioWork[] = staticPortfolioWorks().map((w, i) => ({
