@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Plus } from "lucide-react";
+import { envoyerImage } from "@/lib/upload-client";
 
 interface MultiImageUploadProps {
   images: string[];
@@ -29,10 +30,9 @@ export default function MultiImageUpload({
       try {
         const formData = new FormData();
         formData.append("file", file);
-        const res = await fetch("/api/upload", { method: "POST", body: formData });
-        const data = await res.json();
-        if (data.url) {
-          next = [...next, data.url];
+        const url = await envoyerImage(formData);
+        if (url) {
+          next = [...next, url];
           onChange(next);
         }
       } catch (error) {

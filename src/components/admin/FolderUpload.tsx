@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ImagePlus, Plus } from "lucide-react";
+import { envoyerImage } from "@/lib/upload-client";
 
 type Folder = "artworks" | "news";
 
@@ -34,9 +35,7 @@ export default function FolderUpload({
     const formData = new FormData();
     formData.append("file", file);
     formData.append("folder", folder);
-    const res = await fetch("/api/upload", { method: "POST", body: formData });
-    const data = await res.json();
-    return data?.url ? (data.url as string) : null;
+    return envoyerImage(formData);
   };
 
   // Single

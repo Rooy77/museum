@@ -1,5 +1,5 @@
 // Lecture d'une actualité côté serveur : sert à créer l'aperçu du lien partagé
-import { staticNewsItems, isNewsTagKey, type NewsItem, type NewsTagKey } from "./news";
+import { staticNewsItems, isNewsTagKey, type NewsItem } from "./news";
 
 type FsValue = {
   stringValue?: string;

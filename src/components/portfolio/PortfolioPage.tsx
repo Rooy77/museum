@@ -10,12 +10,25 @@ import {
 } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import {
+  BookMarked,
+  BookOpen,
+  GraduationCap,
+  Megaphone,
+  Paintbrush,
+  Palette,
+  PenTool,
+  ScanFace,
+  Sparkles,
+  UserRound,
+} from "lucide-react";
 import { collection, getDocs } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import { NEWS_TAGS, hashId, type NewsItem } from "@/lib/news";
 import {
   PORTFOLIO_WORK_SECTIONS,
   isPortfolioWorkSection,
+  staticPortfolioWorks,
   workBlocks,
   type PortfolioWork,
 } from "@/lib/portfolio-works";
@@ -132,7 +145,26 @@ function IconeTelephone() {
   );
 }
 
-const COL_GAUCHE = ["accueil", "apropos", "services", "oeuvres"];
+const COL_GAUCHE = ["accueil", "apropos", "oeuvres"];
+
+// Travaux de démonstration du site, affichés tant qu'aucun travail n'est publié depuis l'admin
+const TRAVAUX_STATIQUES: PortfolioWork[] = staticPortfolioWorks().map((w, i) => ({
+  ...w,
+  id: `static-${i}`,
+}));
+
+// Petite illustration pour chaque service (même ordre que la liste des services)
+const ICONES_SERVICES = [
+  BookOpen,
+  Palette,
+  UserRound,
+  BookMarked,
+  ScanFace,
+  Paintbrush,
+  Megaphone,
+  PenTool,
+  GraduationCap,
+];
 const COL_DROITE = ["actualite", "contact"];
 
 // Titre de section : le premier mot en grand et en couleur, les autres plus fins
@@ -237,11 +269,7 @@ function groupesBd(blocks: Block[]): BdItem[] {
   return items;
 }
 
-function BandeDessinee({
-  blocks,
-  onOpen,
-  onOpenCase,
-}: {
+function MurOeuvres({ blocks, onOpen, onOpenCase }: {
   blocks: Block[];
   onOpen: (fig: Fig) => void;
   onOpenCase: (m: Modale) => void;
@@ -249,7 +277,7 @@ function BandeDessinee({
   const lang = useLang();
   const items = groupesBd(blocks);
   return (
-    <div className={styles.bdRangee}>
+    <div className={styles.mur}>
       {items.map((it, i) => {
         const fig = it.figs[0];
         if (!fig) return null;
@@ -263,13 +291,13 @@ function BandeDessinee({
               })
           : () => onOpen(fig);
         return (
-          <figure className={`${styles.oeuvre} ${styles.caseFig}`} key={i}>
+          <figure className={styles.oeuvre} key={i}>
             <Image
               src={fig.src}
               alt={fig.alt}
               width={fig.w}
               height={fig.h}
-              sizes="(min-width: 1100px) 340px, (min-width: 700px) 33vw, 100vw"
+              sizes="(min-width: 1100px) 360px, (min-width: 700px) 45vw, 100vw"
               tabIndex={0}
               onClick={ouvrir}
               onKeyDown={(e) => e.key === "Enter" && ouvrir()}
@@ -566,13 +594,12 @@ function ReseauxSociaux() {
 }
 
 // Boutons de partage affichés dans la modale d'une actualité
-function Partage({ titre, lang, id }: { titre: string; lang: Lang; id: string }) {
+function Partage({ lang, id }: { lang: Lang; id: string }) {
   const [copie, setCopie] = useState(false);
   const url =
     typeof window !== "undefined"
       ? `${window.location.origin}/actualites/${encodeURIComponent(id)}`
       : "";
-  const texte = "";
   const reseaux = [
     {
       nom: "WhatsApp",
@@ -714,7 +741,11 @@ export default function PortfolioPage({
     let active = true;
     const charger = async () => {
       try {
-        if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) return;
+        if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) {
+          // Pas de Firebase : on garde les travaux statiques
+          if (active) setTravaux(TRAVAUX_STATIQUES);
+          return;
+        }
         const { db } = getFirebase();
         const snap = await getDocs(collection(db, "portfolioWorks"));
         const data = snap.docs
@@ -726,10 +757,12 @@ export default function PortfolioPage({
         const publies = data
           .filter((w) => (w.status || "published") === "published")
           .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-        if (active && publies.length > 0) setTravaux(publies);
+        // Base vide : on n'affiche rien ; base pleine : on affiche les travaux publiés
+        if (active) setTravaux(publies);
       } catch (err) {
-        // Collection absente ou accès refusé : aucune section de travaux n'est affichée
-        console.warn("Travaux Firestore indisponibles.", err);
+        // Lecture Firestore échouée : on garde les travaux statiques
+        console.warn("Travaux Firestore indisponibles, repli statique.", err);
+        if (active) setTravaux(TRAVAUX_STATIQUES);
       }
     };
     void charger();
@@ -901,13 +934,17 @@ export default function PortfolioPage({
   const estActif = (id: string, children?: { id: string }[]) =>
     active === id || !!children?.some((c) => c.id === active);
 
-  // Sections affichées : pour les 4 sections de travaux, seuls les travaux publiés
-  // depuis l'admin sont affichés. Sans travail publié, la section n'apparaît pas.
+  // Sections affichées : pour les 4 sections de travaux, on affiche les travaux
+  // publiés depuis l'admin, ou les travaux statiques si aucun n'est publié.
   const sections = SECTIONS.flatMap((s) => {
-    if (!isPortfolioWorkSection(s.id)) return [{ ...s, enRangee: s.id === "bd" }];
-    const items = (travaux ?? []).filter((w) => w.section === s.id);
+    // La section Services n'est plus affichée dans la page : la liste est dans la modale
+    if (s.id === "services") return [];
+    if (!isPortfolioWorkSection(s.id)) return [s];
+    // En chargement (travaux non encore lus), on n'affiche rien
+    if (travaux === null) return [];
+    const items = travaux.filter((w) => w.section === s.id);
     if (!items.length) return [];
-    return [{ ...s, blocks: workBlocks(items), enRangee: true }];
+    return [{ ...s, blocks: workBlocks(items) }];
   });
 
   const sectionsVides = new Set<string>(
@@ -915,7 +952,7 @@ export default function PortfolioPage({
       (id) => !sections.some((s) => s.id === id),
     ),
   );
-  const menu = MENU.flatMap((m) => {
+  const menu = MENU.filter((m) => m.id !== "services").flatMap((m) => {
     if (m.children) {
       const children = m.children.filter((c) => !sectionsVides.has(c.id));
       return children.length ? [{ ...m, children }] : [];
@@ -1256,8 +1293,8 @@ export default function PortfolioPage({
                 evs={news ? newsEnEvenements(news) : groupesActualite(s.blocks)}
                 onOpen={setModale}
               />
-            ) : s.enRangee ? (
-              <BandeDessinee
+            ) : isPortfolioWorkSection(s.id) ? (
+              <MurOeuvres
                 blocks={s.blocks}
                 onOpen={setLight}
                 onOpenCase={setModale}
@@ -1374,7 +1411,7 @@ export default function PortfolioPage({
                     <T t={modale.desc} />
                   </p>
                 )}
-                <Partage titre={modale.title[lang]} lang={lang} id={modale.id} />
+                <Partage lang={lang} id={modale.id} />
                 <div className={styles.modalImages}>
                   {modale.figs.map((f, i) => (
                     <Image
@@ -1421,11 +1458,17 @@ export default function PortfolioPage({
                   />
                 </h3>
                 <ul className={styles.modalServices}>
-                  {services.map((it, i) => (
-                    <li key={i}>
-                      <T t={it} />
-                    </li>
-                  ))}
+                  {services.map((it, i) => {
+                    const Icone = ICONES_SERVICES[i] ?? Sparkles;
+                    return (
+                      <li key={i}>
+                        <span className={styles.serviceIcone} aria-hidden="true">
+                          <Icone strokeWidth={1.6} />
+                        </span>
+                        <T t={it} />
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ) : (
