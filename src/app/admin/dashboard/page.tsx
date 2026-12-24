@@ -78,28 +78,28 @@ export default function DashboardPage() {
       value: stats.total,
       subtitle: "Collection enregistrée",
       icon: Layers,
-      accent: "bg-[#efece0] text-[#12241d]",
+      accent: "bg-[#f0f0f0] text-[#000000]",
     },
     {
       label: "Œuvres publiées",
       value: stats.published,
       subtitle: `${publishRate}% du catalogue en ligne`,
       icon: CheckCircle2,
-      accent: "bg-[#dff3ea] text-[#1f8577]",
+      accent: "bg-black text-white",
     },
     {
       label: "Brouillons",
       value: stats.drafts,
       subtitle: "En attente de validation",
       icon: FileEdit,
-      accent: "bg-[#f6d01c]/25 text-[#12241d]",
+      accent: "bg-[#000000]/25 text-[#000000]",
     },
     {
       label: "Galeries actives",
       value: stats.galleries,
       subtitle: "Espaces d'exposition",
       icon: Building2,
-      accent: "bg-[#efece0] text-[#12241d]",
+      accent: "bg-[#f0f0f0] text-[#000000]",
     },
   ];
 
@@ -107,21 +107,21 @@ export default function DashboardPage() {
     <AdminShell>
       <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#fffdf6] text-xs text-[#5f726a] mb-3">
-            <span className="w-2 h-2 rounded-full bg-[#f6a8c6]" />
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white text-xs text-[#666666] mb-3">
+            <span className="w-2 h-2 rounded-full bg-[#000000]" />
             <span>Administration</span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-[#12241d]">
+          <h1 className="text-2xl md:text-3xl font-light tracking-tight text-[#000000]">
            Hello 👋 Plachiki
           </h1>
-          <p className="mt-1 text-sm text-[#5f726a]">
+          <p className="mt-1 text-sm text-[#666666]">
             Voici l&apos;état du musée aujourd&apos;hui
           </p>
         </div>
 
         <Link
           href="/admin/artworks"
-          className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 rounded-full hover:bg-[#12241d] transition shadow-xs self-start sm:self-auto"
+          className="inline-flex items-center gap-2 bg-[#000000] text-white text-sm font-light px-4 py-2.5 rounded-full hover:bg-[#333333] transition self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           Ajouter une œuvre
@@ -135,10 +135,10 @@ export default function DashboardPage() {
           return (
             <div
               key={card.label}
-              className="rounded-2xl bg-[#fffdf6] p-6"
+              className="rounded-2xl bg-white p-6"
             >
               <div className="mb-4 flex items-center justify-between">
-                <p className="text-[18px] font-light text-[#7b8b84]">
+                <p className="text-[18px] font-light text-[#8a8a8a]">
                   {card.label}
                 </p>
                 <span
@@ -148,11 +148,11 @@ export default function DashboardPage() {
                 </span>
               </div>
 
-              <p className="text-4xl font-bold tracking-tight text-[#12241d]">
+              <p className="text-4xl font-bold tracking-tight text-[#000000]">
                 {card.value}
               </p>
 
-              <p className="mt-2 text-xs font-light text-[#7b8b84]">{card.subtitle}</p>
+              <p className="mt-2 text-xs font-light text-[#8a8a8a]">{card.subtitle}</p>
             </div>
           );
         })}
@@ -160,15 +160,15 @@ export default function DashboardPage() {
 
       {/* Actions et progression */}
       <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="rounded-2xl bg-[#fffdf6] p-6 lg:col-span-2">
-          <h2 className="mb-5 text-[18px] font-thin text-[#12241d]">
+        <div className="rounded-2xl bg-white p-6 lg:col-span-2">
+          <h2 className="mb-5 text-[18px] font-thin text-[#000000]">
             Actions rapides
           </h2>
 
           <div className="flex flex-wrap gap-3">
             <Link
               href="/admin/artworks"
-              className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-light px-4 py-2.5 rounded-full hover:bg-[#12241d] transition shadow-xs"
+              className="inline-flex items-center gap-2 bg-[#000000] text-white text-sm font-light px-4 py-2.5 rounded-full hover:bg-[#333333] transition"
             >
               <Plus className="w-4 h-4" />
               Ajouter une Oeuvre
@@ -176,7 +176,7 @@ export default function DashboardPage() {
 
             <Link
               href="/admin/galleries"
-              className="inline-flex items-center gap-2 bg-[#fffdf6] border border-[#e4e0d2] px-4 py-2.5 text-sm font-light text-[#3f534b] rounded-full transition hover:bg-[#f7f4ea]"
+              className="inline-flex items-center gap-2 bg-white border border-[#e5e5e5] px-4 py-2.5 text-sm font-light text-[#333333] rounded-full transition hover:bg-[#f0f0f0]"
             >
               <Plus className="w-4 h-4" />
               Ajouter une galerie
@@ -184,7 +184,7 @@ export default function DashboardPage() {
 
             <Link
               href="/admin/news"
-              className="inline-flex items-center gap-2 bg-[#fffdf6] border border-[#e4e0d2] px-4 py-2.5 text-sm font-light text-[#3f534b] rounded-full transition hover:bg-[#f7f4ea]"
+              className="inline-flex items-center gap-2 bg-white border border-[#e5e5e5] px-4 py-2.5 text-sm font-light text-[#333333] rounded-full transition hover:bg-[#f0f0f0]"
             >
               <Plus className="w-4 h-4" />
               Ajouter une actualité
@@ -192,7 +192,7 @@ export default function DashboardPage() {
 
             <Link
               href="/admin/portfolio-works"
-              className="inline-flex items-center gap-2 bg-[#fffdf6] border border-[#e4e0d2] px-4 py-2.5 text-sm font-light text-[#3f534b] rounded-full transition hover:bg-[#f7f4ea]"
+              className="inline-flex items-center gap-2 bg-white border border-[#e5e5e5] px-4 py-2.5 text-sm font-light text-[#333333] rounded-full transition hover:bg-[#f0f0f0]"
             >
               <Plus className="w-4 h-4" />
               Ajouter un travail
@@ -201,13 +201,13 @@ export default function DashboardPage() {
 
           <div className="mt-8">
             <div className="mb-2 flex items-center justify-between text-xs">
-              <span className="text-[#7b8b84]">Œuvres publiées</span>
-              <span className="font-medium text-[#12241d]">{publishRate}%</span>
+              <span className="text-[#8a8a8a]">Œuvres publiées</span>
+              <span className="font-medium text-[#000000]">{publishRate}%</span>
             </div>
 
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#efece0]">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#f0f0f0]">
               <div
-                className="h-full rounded-full bg-[#0d3b32] transition-all"
+                className="h-full rounded-full bg-[#000000] transition-all"
                 style={{ width: `${publishRate}%` }}
               />
             </div>
@@ -215,15 +215,15 @@ export default function DashboardPage() {
         </div>
 
         {/* Accès rapide */}
-        <div className="rounded-2xl bg-[#fffdf6] p-6">
-          <h2 className="mb-4 text-sm font-semibold text-[#12241d]">
+        <div className="rounded-2xl bg-white p-6">
+          <h2 className="mb-4 text-sm font-light text-[#000000]">
             Accès rapide
           </h2>
 
           <div className="flex flex-col gap-2">
             <Link
               href="/admin/artworks"
-              className="flex items-center justify-between rounded-full bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
+              className="flex items-center justify-between rounded-full bg-[#f5f5f5] px-4 py-3 text-sm text-[#333333] transition hover:bg-[#e5e5e5] hover:text-[#000000]"
             >
               Gérer les œuvres
               <ArrowUpRight className="h-4 w-4" />
@@ -231,7 +231,7 @@ export default function DashboardPage() {
 
             <Link
               href="/admin/galleries"
-              className="flex items-center justify-between rounded-full bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
+              className="flex items-center justify-between rounded-full bg-[#f5f5f5] px-4 py-3 text-sm text-[#333333] transition hover:bg-[#e5e5e5] hover:text-[#000000]"
             >
               Gérer les galeries
               <ArrowUpRight className="h-4 w-4" />
@@ -239,7 +239,7 @@ export default function DashboardPage() {
 
             <Link
               href="/admin/news"
-              className="flex items-center justify-between rounded-full bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
+              className="flex items-center justify-between rounded-full bg-[#f5f5f5] px-4 py-3 text-sm text-[#333333] transition hover:bg-[#e5e5e5] hover:text-[#000000]"
             >
               Gérer les actualités
               <Newspaper className="h-4 w-4" />
@@ -247,7 +247,7 @@ export default function DashboardPage() {
 
             <Link
               href="/admin/portfolio-works"
-              className="flex items-center justify-between rounded-full bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
+              className="flex items-center justify-between rounded-full bg-[#f5f5f5] px-4 py-3 text-sm text-[#333333] transition hover:bg-[#e5e5e5] hover:text-[#000000]"
             >
               Illustration, BD et peinture
               <Images className="h-4 w-4" />
@@ -255,7 +255,7 @@ export default function DashboardPage() {
 
             <Link
               href="/admin/settings"
-              className="flex items-center justify-between rounded-full bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
+              className="flex items-center justify-between rounded-full bg-[#f5f5f5] px-4 py-3 text-sm text-[#333333] transition hover:bg-[#e5e5e5] hover:text-[#000000]"
             >
               Emplacements 3D
               <Box className="h-4 w-4" />
@@ -263,7 +263,7 @@ export default function DashboardPage() {
 
             <Link
               href="/museum"
-              className="flex items-center justify-between rounded-full bg-[#f7f4ea] px-4 py-3 text-sm text-[#3f534b] transition hover:bg-[#efece0] hover:text-[#12241d]"
+              className="flex items-center justify-between rounded-full bg-[#f5f5f5] px-4 py-3 text-sm text-[#333333] transition hover:bg-[#e5e5e5] hover:text-[#000000]"
             >
               Voir le musée
               <ArrowUpRight className="h-4 w-4" />

@@ -47,9 +47,9 @@ export default function MultiImageUpload({
 
   return (
     <div>
-      <label className="text-xs font-medium text-[#7b8b84] uppercase tracking-wider block mb-1.5">{label}</label>
+      <label className="text-xs font-medium text-[#8a8a8a] uppercase tracking-wider block mb-1.5">{label}</label>
 
-      <div className="border-2 border-dashed border-[#e4e0d2] rounded-full p-3 bg-[#f7f4ea]/60 transition hover:border-[#0d3b32]">
+      <div className="border-2 border-dashed border-[#e5e5e5] rounded-full p-3 bg-[#fafafa] transition hover:border-[#000000]">
         {images.length > 0 && (
           <div className="grid grid-cols-4 gap-2 mb-3">
             {images.map((url, i) => (
@@ -64,7 +64,7 @@ export default function MultiImageUpload({
                 <button
                   type="button"
                   onClick={() => remove(url)}
-                  className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#0d3b32]/70 text-white text-xs leading-none opacity-0 group-hover:opacity-100 transition"
+                  className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white text-xs leading-none opacity-0 group-hover:opacity-100 transition"
                   aria-label="Retirer l'image"
                 >
                   ×
@@ -74,9 +74,9 @@ export default function MultiImageUpload({
           </div>
         )}
 
-        <label className="flex items-center justify-center gap-2 h-16 cursor-pointer hover:bg-[#efece0]/50 rounded-full transition">
-          <Plus className="h-4 w-4 text-[#12241d]" />
-          <span className="text-sm text-[#5f726a]">
+        <label className="flex items-center justify-center gap-2 h-16 cursor-pointer hover:bg-[#e5e5e5]/50 rounded-full transition">
+          <Plus className="h-4 w-4 text-[#000000]" />
+          <span className="text-sm text-[#666666]">
             {uploading > 0
               ? `Upload en cours (${uploading} restante${uploading > 1 ? "s" : ""})...`
               : "Ajouter des images (plusieurs possibles)"}
