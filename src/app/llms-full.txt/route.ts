@@ -1,13 +1,17 @@
 // Fichier llms-full.txt : contenu détaillé du site pour les modèles et agents IA
 import { CONTACT, SECTIONS, SOCIALS } from "@/data/portfolio";
 import { listNewsItems } from "@/lib/news-server";
+import { listPortfolioWorks } from "@/lib/portfolio-works-server";
 import { NEWS_TAGS } from "@/lib/news";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const news = await listNewsItems();
+  const [news, works] = await Promise.all([
+    listNewsItems(),
+    listPortfolioWorks(),
+  ]);
   const lines: string[] = [
     `# ${SITE_NAME} — contenu complet`,
     "",
@@ -19,6 +23,25 @@ export async function GET() {
 
   for (const s of SECTIONS) {
     lines.push("", `### ${s.title.fr} / ${s.title.en}`);
+    const sectionWorks = works.filter((w) => w.section === s.id);
+    if (sectionWorks.length) {
+      for (const w of sectionWorks) {
+        lines.push(
+          "",
+          `#### ${w.titleFr}${w.titleEn ? ` / ${w.titleEn}` : ""}`,
+        );
+        if (w.descriptionFr || w.descriptionEn) {
+          lines.push(`- ${w.descriptionFr ?? ""} / ${w.descriptionEn ?? ""}`);
+        }
+        const images = [w.coverImage, ...(w.images ?? [])].filter(Boolean);
+        if (images.length) {
+          lines.push(
+            `- Images : ${images.map((u) => absoluteUrl(u)).join(", ")}`,
+          );
+        }
+      }
+      continue;
+    }
     if (s.bio) {
       for (const b of s.bio.blocks) {
         if (b.t === "p" || b.t === "h3") {
@@ -33,6 +56,10 @@ export async function GET() {
     for (const b of s.blocks) {
       if (b.t === "p" || b.t === "h3") {
         lines.push(`- ${b.text.fr} / ${b.text.en}`);
+      } else if (b.t === "ul") {
+        for (const it of b.items) {
+          lines.push(`- ${it.fr} / ${it.en}`);
+        }
       } else if (b.t === "case") {
         lines.push(`- ${b.desc.fr} / ${b.desc.en}`);
       } else if (b.t === "wall") {

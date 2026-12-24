@@ -15,7 +15,17 @@ service cloud.firestore {
       allow read: if true;
       allow write: if request.auth != null;
     }
-    // Paramètres : réservés aux admins connectés
+    // Travaux des sections du portfolio (illustration, jeunesse, BD, peinture)
+    match /portfolioWorks/{doc} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    // PDF du portfolio : lecture publique, écriture réservée aux admins connectés
+    match /settings/portfolio {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    // Autres paramètres : réservés aux admins connectés
     match /settings/{doc} {
       allow read, write: if request.auth != null;
     }

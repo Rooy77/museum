@@ -668,6 +668,48 @@
   gap: 0.75rem;
 }
 
+/* Bouton de téléchargement du portfolio PDF */
+.pdfActions {
+  margin-top: 1.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.btnPdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 9999px;
+  background: var(--safran);
+  color: var(--primaire) !important;
+  font-family: var(--font-aminute), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    transform 0.4s var(--ease-spring),
+    box-shadow 0.3s ease;
+}
+.btnPdf svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+.btnPdf:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 28px -18px rgba(13, 59, 50, 0.6);
+}
+.btnPdf:active {
+  transform: scale(0.97);
+}
+.pied a.btnPdf,
+.pied a.btnPdf:hover {
+  color: var(--primaire);
+  text-decoration: none;
+}
+
 /* Boutons en pilule */
 .btnPlein,
 .btnContour {
@@ -1326,6 +1368,91 @@
 }
 .modalVideo {
   margin-top: 1rem;
+}
+
+/* Modale d’une œuvre : carte vert foncé, couverture à gauche, titre, texte et série à droite */
+.modalCarteOeuvre {
+  width: min(100%, 62rem);
+  padding: 1.1rem;
+  border-radius: 2rem;
+  background: var(--primaire);
+  color: var(--sable);
+}
+@media (min-width: 768px) {
+  .modalCarteOeuvre {
+    padding: 1.5rem;
+  }
+}
+.modalFermerOeuvre {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1;
+  float: none;
+  margin: 0;
+  background: var(--sable);
+  color: var(--primaire);
+}
+.modalFermerOeuvre:hover {
+  background: var(--safran);
+  color: var(--encre);
+}
+@media (min-width: 768px) {
+  .modalFermerOeuvre {
+    top: 1.5rem;
+    right: 1.5rem;
+  }
+}
+.oeuvreGrille {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 820px) {
+  .oeuvreGrille {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: start;
+  }
+}
+.oeuvreCouverture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1.25rem;
+}
+.oeuvreInfos {
+  min-width: 0;
+}
+.oeuvreTitre {
+  margin: 0 0 0.7rem;
+  padding-right: 3.2rem;
+  font-family: var(--font-aminute), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  line-height: 1.1;
+  color: var(--sable);
+}
+.oeuvreTexte {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgba(247, 244, 234, 0.88);
+}
+.oeuvreSerie {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+@media (max-width: 520px) {
+  .oeuvreSerie {
+    grid-template-columns: 1fr;
+  }
+}
+.oeuvreSerie img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
 }
 .partage {
   display: flex;
