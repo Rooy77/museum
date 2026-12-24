@@ -700,7 +700,7 @@ export default function PortfolioPage({
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [light, setLight] = useState<Fig | null>(null);
   const [news, setNews] = useState<NewsItem[] | null>(null);
-  const [travaux, setTravaux] = useState<PortfolioWork[]>(TRAVAUX_STATIQUES);
+  const [travaux, setTravaux] = useState<PortfolioWork[] | null>(null);
   const [modale, setModale] = useState<Modale | null>(null);
   const [modaleFermeture, setModaleFermeture] = useState(false);
   const [lightFermeture, setLightFermeture] = useState(false);
@@ -741,7 +741,11 @@ export default function PortfolioPage({
     let active = true;
     const charger = async () => {
       try {
-        if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) return;
+        if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) {
+          // Pas de Firebase : on garde les travaux statiques
+          if (active) setTravaux(TRAVAUX_STATIQUES);
+          return;
+        }
         const { db } = getFirebase();
         const snap = await getDocs(collection(db, "portfolioWorks"));
         const data = snap.docs
@@ -753,10 +757,12 @@ export default function PortfolioPage({
         const publies = data
           .filter((w) => (w.status || "published") === "published")
           .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-        if (active && publies.length > 0) setTravaux(publies);
+        // Base vide : on n'affiche rien ; base pleine : on affiche les travaux publiés
+        if (active) setTravaux(publies);
       } catch (err) {
-        // Collection absente ou accès refusé : on garde les travaux statiques
+        // Lecture Firestore échouée : on garde les travaux statiques
         console.warn("Travaux Firestore indisponibles, repli statique.", err);
+        if (active) setTravaux(TRAVAUX_STATIQUES);
       }
     };
     void charger();
@@ -934,6 +940,8 @@ export default function PortfolioPage({
     // La section Services n'est plus affichée dans la page : la liste est dans la modale
     if (s.id === "services") return [];
     if (!isPortfolioWorkSection(s.id)) return [s];
+    // En chargement (travaux non encore lus), on n'affiche rien
+    if (travaux === null) return [];
     const items = travaux.filter((w) => w.section === s.id);
     if (!items.length) return [];
     return [{ ...s, blocks: workBlocks(items) }];
