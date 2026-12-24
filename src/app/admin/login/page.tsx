@@ -15,7 +15,14 @@ import { useRouter } from "next/navigation";
 
 const ADMIN_EMAIL = (process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? "")
   .trim()
+  .replace(/^['"]|['"]$/g, "")
+  .trim()
   .toLowerCase();
+
+function messageRefus(email: string | null): string {
+  const attendu = ADMIN_EMAIL || "(variable NEXT_PUBLIC_ADMIN_EMAIL non définie)";
+  return `Ce compte Google (${email ?? ""}) n'a pas accès à l'administration. Compte attendu : ${attendu}.`;
+}
 
 // Le compte Google doit être celui de l'admin, si l'adresse est configurée.
 function estAdmin(user: User): boolean {
@@ -84,9 +91,7 @@ export default function LoginPage() {
         router.replace("/admin/dashboard");
       } else if (user) {
         void signOut(auth).finally(() => {
-          setError(
-            `Ce compte Google (${user.email ?? ""}) n'a pas accès à l'administration.`,
-          );
+          setError(messageRefus(user.email));
           setChecking(false);
         });
       } else {
@@ -100,7 +105,7 @@ export default function LoginPage() {
         if (!estAdmin(result.user)) {
           signOut(auth);
           setError(
-            `Ce compte Google (${result.user.email ?? ""}) n'a pas accès à l'administration.`,
+            messageRefus(result.user.email),
           );
           return;
         }
@@ -129,7 +134,7 @@ export default function LoginPage() {
         if (!estAdmin(result.user)) {
           await signOut(auth);
           setError(
-            `Ce compte Google (${result.user.email ?? ""}) n'a pas accès à l'administration.`,
+            messageRefus(result.user.email),
           );
           setLoading(false);
           return;
