@@ -10,12 +10,25 @@ import {
 } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import {
+  BookMarked,
+  BookOpen,
+  GraduationCap,
+  Megaphone,
+  Paintbrush,
+  Palette,
+  PenTool,
+  ScanFace,
+  Sparkles,
+  UserRound,
+} from "lucide-react";
 import { collection, getDocs } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import { NEWS_TAGS, hashId, type NewsItem } from "@/lib/news";
 import {
   PORTFOLIO_WORK_SECTIONS,
   isPortfolioWorkSection,
+  staticPortfolioWorks,
   workBlocks,
   type PortfolioWork,
 } from "@/lib/portfolio-works";
@@ -133,6 +146,25 @@ function IconeTelephone() {
 }
 
 const COL_GAUCHE = ["accueil", "apropos", "services", "oeuvres"];
+
+// Travaux de démonstration du site, affichés tant qu'aucun travail n'est publié depuis l'admin
+const TRAVAUX_STATIQUES: PortfolioWork[] = staticPortfolioWorks().map((w, i) => ({
+  ...w,
+  id: `static-${i}`,
+}));
+
+// Petite illustration pour chaque service (même ordre que la liste des services)
+const ICONES_SERVICES = [
+  BookOpen,
+  Palette,
+  UserRound,
+  BookMarked,
+  ScanFace,
+  Paintbrush,
+  Megaphone,
+  PenTool,
+  GraduationCap,
+];
 const COL_DROITE = ["actualite", "contact"];
 
 // Titre de section : le premier mot en grand et en couleur, les autres plus fins
@@ -669,7 +701,7 @@ export default function PortfolioPage({
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [light, setLight] = useState<Fig | null>(null);
   const [news, setNews] = useState<NewsItem[] | null>(null);
-  const [travaux, setTravaux] = useState<PortfolioWork[] | null>(null);
+  const [travaux, setTravaux] = useState<PortfolioWork[]>(TRAVAUX_STATIQUES);
   const [modale, setModale] = useState<Modale | null>(null);
   const [modaleFermeture, setModaleFermeture] = useState(false);
   const [lightFermeture, setLightFermeture] = useState(false);
@@ -724,8 +756,8 @@ export default function PortfolioPage({
           .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
         if (active && publies.length > 0) setTravaux(publies);
       } catch (err) {
-        // Collection absente ou accès refusé : aucune section de travaux n'est affichée
-        console.warn("Travaux Firestore indisponibles.", err);
+        // Collection absente ou accès refusé : on garde les travaux statiques
+        console.warn("Travaux Firestore indisponibles, repli statique.", err);
       }
     };
     void charger();
@@ -897,11 +929,13 @@ export default function PortfolioPage({
   const estActif = (id: string, children?: { id: string }[]) =>
     active === id || !!children?.some((c) => c.id === active);
 
-  // Sections affichées : pour les 4 sections de travaux, seuls les travaux publiés
-  // depuis l'admin sont affichés. Sans travail publié, la section n'apparaît pas.
+  // Sections affichées : pour les 4 sections de travaux, on affiche les travaux
+  // publiés depuis l'admin, ou les travaux statiques si aucun n'est publié.
   const sections = SECTIONS.flatMap((s) => {
+    // La section Services n'est plus affichée dans la page : la liste est dans la modale
+    if (s.id === "services") return [];
     if (!isPortfolioWorkSection(s.id)) return [s];
-    const items = (travaux ?? []).filter((w) => w.section === s.id);
+    const items = travaux.filter((w) => w.section === s.id);
     if (!items.length) return [];
     return [{ ...s, blocks: workBlocks(items) }];
   });
@@ -911,7 +945,7 @@ export default function PortfolioPage({
       (id) => !sections.some((s) => s.id === id),
     ),
   );
-  const menu = MENU.flatMap((m) => {
+  const menu = MENU.filter((m) => m.id !== "services").flatMap((m) => {
     if (m.children) {
       const children = m.children.filter((c) => !sectionsVides.has(c.id));
       return children.length ? [{ ...m, children }] : [];
@@ -1417,11 +1451,17 @@ export default function PortfolioPage({
                   />
                 </h3>
                 <ul className={styles.modalServices}>
-                  {services.map((it, i) => (
-                    <li key={i}>
-                      <T t={it} />
-                    </li>
-                  ))}
+                  {services.map((it, i) => {
+                    const Icone = ICONES_SERVICES[i] ?? Sparkles;
+                    return (
+                      <li key={i}>
+                        <span className={styles.serviceIcone} aria-hidden="true">
+                          <Icone strokeWidth={1.6} />
+                        </span>
+                        <T t={it} />
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ) : (

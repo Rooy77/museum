@@ -774,13 +774,20 @@
   font-size: 0.97rem;
   line-height: 1.35;
 }
-.modalServices li::before {
-  content: "";
+.serviceIcone {
   flex: none;
-  width: 0.42rem;
-  height: 0.42rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
   border-radius: 9999px;
   background: var(--primaire);
+  color: var(--safran);
+}
+.serviceIcone svg {
+  width: 1.2rem;
+  height: 1.2rem;
 }
 
 /* Boutons en pilule */
