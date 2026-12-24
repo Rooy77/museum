@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ImagePlus } from "lucide-react";
+import { envoyerImage } from "@/lib/upload-client";
 
 interface ImageUploadProps {
   onUpload: (url: string) => void;
@@ -26,11 +27,9 @@ export default function ImageUpload({ onUpload, currentImage, label = "Image" }:
       const formData = new FormData();
       formData.append("file", file);
 
-      const res = await fetch("/api/upload", { method: "POST", body: formData });
-      const data = await res.json();
-
-      if (data.url) {
-        onUpload(data.url);
+      const url = await envoyerImage(formData);
+      if (url) {
+        onUpload(url);
       }
     } catch (error) {
       console.error("Erreur upload:", error);

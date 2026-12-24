@@ -26,6 +26,10 @@ import {
   Check,
 } from "lucide-react";
 
+const ADMIN_EMAIL = (process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? "")
+  .trim()
+  .toLowerCase();
+
 const NAV = [
   { label: "Vue d'ensemble", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Œuvres", href: "/admin/artworks", icon: Palette },
@@ -57,12 +61,15 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     try {
       const { auth } = getFirebase();
       unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-        if (currentUser) {
+        const mail = (currentUser?.email ?? "").trim().toLowerCase();
+        const estAdmin = !ADMIN_EMAIL || mail === ADMIN_EMAIL;
+        if (currentUser && estAdmin) {
           setUser(currentUser);
           setStatus("authed");
         } else {
           setUser(null);
           setStatus("denied");
+          if (currentUser) void signOut(auth);
           router.replace("/admin/login");
         }
       });

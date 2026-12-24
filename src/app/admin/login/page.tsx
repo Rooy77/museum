@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import {
   GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithPopup,
   signInWithRedirect,
   getRedirectResult,
   signOut,
+  type User,
 } from "firebase/auth";
 import { getFirebase } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
@@ -14,6 +16,12 @@ import { useRouter } from "next/navigation";
 const ADMIN_EMAIL = (process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? "")
   .trim()
   .toLowerCase();
+
+// Le compte Google doit être celui de l'admin, si l'adresse est configurée.
+function estAdmin(user: User): boolean {
+  const mail = (user.email ?? "").trim().toLowerCase();
+  return !ADMIN_EMAIL || mail === ADMIN_EMAIL;
+}
 
 function GoogleLogo() {
   return (
@@ -72,8 +80,13 @@ export default function LoginPage() {
     const { auth } = getFirebase();
 
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
+      if (user && estAdmin(user)) {
         router.replace("/admin/dashboard");
+      } else if (user) {
+        void signOut(auth).finally(() => {
+          setError("Ce compte Google n'a pas accès à l'administration.");
+          setChecking(false);
+        });
       } else {
         setChecking(false);
       }
@@ -82,8 +95,7 @@ export default function LoginPage() {
     getRedirectResult(auth)
       .then((result) => {
         if (!result?.user) return;
-        const mail = (result.user.email ?? "").trim().toLowerCase();
-        if (ADMIN_EMAIL && mail !== ADMIN_EMAIL) {
+        if (!estAdmin(result.user)) {
           signOut(auth);
           setError("Ce compte Google n'a pas accès à l'administration.");
           return;
@@ -106,7 +118,30 @@ export default function LoginPage() {
       const { auth } = getFirebase();
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
-      await signInWithRedirect(auth, provider);
+      try {
+        // Popup d'abord : fiable sur Vercel, où le stockage tiers du redirect
+        // est bloqué par les navigateurs récents.
+        const result = await signInWithPopup(auth, provider);
+        if (!estAdmin(result.user)) {
+          await signOut(auth);
+          setError("Ce compte Google n'a pas accès à l'administration.");
+          setLoading(false);
+          return;
+        }
+        router.replace("/admin/dashboard");
+      } catch (err) {
+        const code = (err as { code?: string }).code;
+        if (
+          code === "auth/popup-blocked" ||
+          code === "auth/operation-not-supported-in-this-environment" ||
+          code === "auth/cancelled-popup-request"
+        ) {
+          // Repli : redirection complète si la popup ne s'ouvre pas.
+          await signInWithRedirect(auth, provider);
+          return;
+        }
+        throw err;
+      }
     } catch (err) {
       console.error("Erreur authentification Google :", err);
       setError(describeError(err));
@@ -160,7 +195,7 @@ export default function LoginPage() {
         </div>
 
         <p className="mt-6 text-center text-xs text-[#8a8a8a]">
-          Accès réservé à l'administration du musée.
+                      Accès réservé à l&apos;administration du musée.
         </p>
       </div>
     </main>

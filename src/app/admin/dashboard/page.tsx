@@ -6,7 +6,6 @@ import { getFirebase } from "@/lib/firebase";
 import Link from "next/link";
 import AdminShell from "@/components/admin/AdminShell";
 import {
-  Palette,
   CheckCircle2,
   FileEdit,
   Building2,

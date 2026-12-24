@@ -594,13 +594,12 @@ function ReseauxSociaux() {
 }
 
 // Boutons de partage affichés dans la modale d'une actualité
-function Partage({ titre, lang, id }: { titre: string; lang: Lang; id: string }) {
+function Partage({ lang, id }: { lang: Lang; id: string }) {
   const [copie, setCopie] = useState(false);
   const url =
     typeof window !== "undefined"
       ? `${window.location.origin}/actualites/${encodeURIComponent(id)}`
       : "";
-  const texte = "";
   const reseaux = [
     {
       nom: "WhatsApp",
@@ -1404,7 +1403,7 @@ export default function PortfolioPage({
                     <T t={modale.desc} />
                   </p>
                 )}
-                <Partage titre={modale.title[lang]} lang={lang} id={modale.id} />
+                <Partage lang={lang} id={modale.id} />
                 <div className={styles.modalImages}>
                   {modale.figs.map((f, i) => (
                     <Image
