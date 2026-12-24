@@ -135,7 +135,7 @@ export default function DashboardPage() {
           return (
             <div
               key={card.label}
-              className="rounded-2xl bg-white p-6"
+              className="rounded-2xl bg-[#fafafa] p-6"
             >
               <div className="mb-4 flex items-center justify-between">
                 <p className="text-[18px] font-light text-[#8a8a8a]">
@@ -160,7 +160,7 @@ export default function DashboardPage() {
 
       {/* Actions et progression */}
       <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="rounded-2xl bg-white p-6 lg:col-span-2">
+        <div className="rounded-2xl bg-[#fafafa] p-6 lg:col-span-2">
           <h2 className="mb-5 text-[18px] font-thin text-[#000000]">
             Actions rapides
           </h2>
@@ -215,7 +215,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Accès rapide */}
-        <div className="rounded-2xl bg-white p-6">
+        <div className="rounded-2xl bg-[#fafafa] p-6">
           <h2 className="mb-4 text-sm font-light text-[#000000]">
             Accès rapide
           </h2>

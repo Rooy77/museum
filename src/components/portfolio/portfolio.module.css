@@ -533,7 +533,7 @@
 .heroFond img {
   object-fit: cover;
   object-position: center 35%;
-  opacity: 0.09;
+  opacity: 0.18;
 }
 .heroFond::after {
   content: "";
