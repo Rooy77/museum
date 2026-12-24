@@ -260,22 +260,22 @@ export default function ArtworksPage() {
     galleries.find((g) => g.id === id)?.name || "—";
 
   const inputCls =
-    "w-full px-4 py-2.5 rounded-full bg-[#f7f4ea]/60 text-sm text-[#12241d] placeholder:text-[#7b8b84] focus:border-[#0d3b32] focus:bg-[#fffdf6] focus:outline-none focus:ring-4 focus:ring-[#0d3b32]/10 transition";
+    "w-full px-4 py-2.5 rounded-full bg-[#fafafa] text-sm text-[#000000] placeholder:text-[#8a8a8a] focus:border-[#000000] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#000000]/10 transition";
   const labelCls =
-    "text-xs font-medium text-[#7b8b84] uppercase tracking-wider block mb-1.5";
+    "text-xs font-medium text-[#8a8a8a] uppercase tracking-wider block mb-1.5";
 
   return (
     <AdminShell>
       <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#fffdf6] text-xs text-[#5f726a] mb-3 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-[#2aa692]" />
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white text-xs text-[#666666] mb-3">
+            <span className="w-2 h-2 rounded-full bg-[#000000]" />
             <span>Catalogue</span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-[#12241d]">
+          <h1 className="text-2xl md:text-3xl font-light tracking-tight text-[#000000]">
             Œuvres
           </h1>
-          <p className="mt-1 text-sm text-[#5f726a]">
+          <p className="mt-1 text-sm text-[#666666]">
             {artworks.length} œuvre
             {artworks.length !== 1 ? "s" : ""}
           </p>
@@ -284,7 +284,7 @@ export default function ArtworksPage() {
         <button
           type="button"
           onClick={openCreateForm}
-          className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 rounded-full hover:bg-[#12241d] transition shadow-xs self-start sm:self-auto"
+          className="inline-flex items-center gap-2 bg-[#000000] text-white text-sm font-light px-4 py-2.5 rounded-full hover:bg-[#333333] transition self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           Ajouter une œuvre
@@ -293,7 +293,7 @@ export default function ArtworksPage() {
 
       {/* MESSAGE D'ERREUR */}
       {error && (
-        <div className="mb-6 rounded-full border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+        <div className="mb-6 rounded-full border border-[#e5e5e5] bg-[#f5f5f5] px-4 py-3 text-sm text-black">
           {error}
         </div>
       )}
@@ -301,8 +301,8 @@ export default function ArtworksPage() {
       <div className="space-y-5">
         {/* FORMULAIRE */}
         {showForm && (
-          <div className="rounded-2xl bg-[#fffdf6] p-6">
-            <h2 className="mb-5 text-base font-semibold text-[#12241d]">
+          <div className="rounded-2xl bg-white p-6">
+            <h2 className="mb-5 text-base font-light text-[#000000]">
               {editingId ? "Modifier l'œuvre" : "Nouvelle œuvre"}
             </h2>
 
@@ -368,7 +368,7 @@ export default function ArtworksPage() {
                   value={form.galleryId}
                   onChange={handleChange}
                   required
-                  className={`${inputCls} bg-[#fffdf6]`}
+                  className={`${inputCls} bg-white`}
                 >
                   <option value="">Sélectionner une galerie</option>
                   {galleries.map((g) => (
@@ -387,7 +387,7 @@ export default function ArtworksPage() {
                   value={form.museumObjectId}
                   onChange={handleChange}
                   required
-                  className={`${inputCls} bg-[#fffdf6]`}
+                  className={`${inputCls} bg-white`}
                 >
                   <option value="">Choisir un emplacement</option>
                   {MUSEUM_SLOTS.map((slot) => (
@@ -398,7 +398,7 @@ export default function ArtworksPage() {
                 </select>
 
                 {form.museumObjectId && (
-                  <p className="text-xs text-[#7b8b84] mt-1">
+                  <p className="text-xs text-[#8a8a8a] mt-1">
                     Image de couverture conseillée :{" "}
                     {
                       FORMAT_HINT[
@@ -496,7 +496,7 @@ export default function ArtworksPage() {
                   name="status"
                   value={form.status}
                   onChange={handleChange}
-                  className={`${inputCls} bg-[#fffdf6]`}
+                  className={`${inputCls} bg-white`}
                 >
                   <option value="draft">Brouillon</option>
                   <option value="published">Publié</option>
@@ -508,7 +508,7 @@ export default function ArtworksPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="rounded-full bg-[#0d3b32] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#12241d] disabled:opacity-50"
+                  className="rounded-full bg-[#000000] px-4 py-2.5 text-sm font-light text-white transition hover:bg-[#333333] disabled:opacity-50"
                 >
                   {loading
                     ? "Enregistrement..."
@@ -520,7 +520,7 @@ export default function ArtworksPage() {
                 <button
                   type="button"
                   onClick={closeForm}
-                  className="rounded-full bg-[#fffdf6] px-4 py-2.5 text-sm font-medium text-[#3f534b] border border-[#e4e0d2] transition hover:bg-[#f7f4ea]"
+                  className="rounded-full bg-white px-4 py-2.5 text-sm font-light text-[#333333] border border-[#e5e5e5] transition hover:bg-[#f0f0f0]"
                 >
                   Annuler
                 </button>
@@ -530,13 +530,13 @@ export default function ArtworksPage() {
         )}
 
         {/* TABLEAU DES ŒUVRES */}
-        <div className="overflow-hidden rounded-2xl bg-[#fffdf6] shadow-2xs">
+        <div className="overflow-hidden rounded-2xl bg-white">
           {artworks.length === 0 ? (
             <div className="p-12 text-center">
-              <p className="text-sm text-[#5f726a]">
+              <p className="text-sm text-[#666666]">
                 Aucune œuvre pour l&apos;instant.
               </p>
-              <p className="mt-1 text-xs text-[#7b8b84]">
+              <p className="mt-1 text-xs text-[#8a8a8a]">
                 Commence par ajouter une œuvre.
               </p>
             </div>
@@ -544,20 +544,20 @@ export default function ArtworksPage() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-[#f7f4ea]/60">
-                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                  <tr className="bg-[#fafafa]">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#8a8a8a] uppercase tracking-wider">
                       Titre
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#8a8a8a] uppercase tracking-wider">
                       Artiste
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#8a8a8a] uppercase tracking-wider">
                       Galerie
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#8a8a8a] uppercase tracking-wider">
                       Emplacement 3D
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#8a8a8a] uppercase tracking-wider">
                       Statut
                     </th>
                     <th className="px-6 py-4" />
@@ -568,18 +568,18 @@ export default function ArtworksPage() {
                   {artworks.map((artwork) => (
                     <tr
                       key={artwork.id}
-                      className="last:border-0 hover:bg-[#f7f4ea]/60 transition"
+                      className="last:border-0 hover:bg-[#f0f0f0]/60 transition"
                     >
-                      <td className="px-6 py-4 text-sm font-medium text-[#12241d]">
+                      <td className="px-6 py-4 text-sm font-light text-[#000000]">
                         {artwork.title}
                       </td>
-                      <td className="px-6 py-4 text-sm text-[#5f726a]">
+                      <td className="px-6 py-4 text-sm text-[#666666]">
                         {artwork.artist || "—"}
                       </td>
-                      <td className="px-6 py-4 text-sm text-[#5f726a]">
+                      <td className="px-6 py-4 text-sm text-[#666666]">
                         {getGalleryName(artwork.galleryId)}
                       </td>
-                      <td className="px-6 py-4 font-mono text-sm text-[#7b8b84]">
+                      <td className="px-6 py-4 font-mono text-sm text-[#8a8a8a]">
                         {artwork.museumObjectId || "—"}
                       </td>
                       <td className="px-6 py-4">
@@ -590,10 +590,10 @@ export default function ArtworksPage() {
                           onChange={(e) =>
                             handleStatusChange(artwork, e.target.value)
                           }
-                          className={`rounded-full px-2.5 py-1 text-xs font-medium border cursor-pointer focus:outline-none focus:ring-4 focus:ring-[#0d3b32]/10 disabled:opacity-50 ${
+                          className={`rounded-full px-2.5 py-1 text-xs font-medium border cursor-pointer focus:outline-none focus:ring-4 focus:ring-[#000000]/10 disabled:opacity-50 ${
                             artwork.status === "published"
-                              ? "bg-[#dff3ea] text-[#1f8577] border-[#b7e3d5]"
-                              : "bg-[#efece0] text-[#5f726a] border-[#e4e0d2]"
+                              ? "bg-black text-white border-black"
+                              : "bg-[#f0f0f0] text-[#666666] border-[#e5e5e5]"
                           }`}
                         >
                           <option value="draft">Brouillon</option>
@@ -606,7 +606,7 @@ export default function ArtworksPage() {
                           onClick={() => openEditForm(artwork)}
                           aria-label={`Modifier ${artwork.title}`}
                           title="Modifier"
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#5f726a] transition hover:bg-[#efece0] hover:text-[#12241d] mr-2"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#666666] transition hover:bg-[#e5e5e5] hover:text-[#000000] mr-2"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -615,7 +615,7 @@ export default function ArtworksPage() {
                           onClick={() => handleDelete(artwork.id)}
                           aria-label={`Supprimer ${artwork.title}`}
                           title="Supprimer"
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-red-400 transition hover:bg-red-50 hover:text-red-600"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#8a8a8a] transition hover:bg-[#f0f0f0] hover:text-black"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

@@ -223,22 +223,22 @@ export default function PortfolioWorksPage() {
     PORTFOLIO_WORK_SECTIONS.find((s) => s.id === id)?.label.fr || id;
 
   const inputCls =
-    "w-full px-4 py-2.5 rounded-full border border-[#e4e0d2] bg-[#f7f4ea]/60 text-sm text-[#12241d] placeholder:text-[#7b8b84] focus:border-[#0d3b32] focus:bg-[#fffdf6] focus:outline-none focus:ring-4 focus:ring-[#0d3b32]/10 transition";
+    "w-full px-4 py-2.5 rounded-full border border-[#e5e5e5] bg-[#fafafa] text-sm text-[#000000] placeholder:text-[#8a8a8a] focus:border-[#000000] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#000000]/10 transition";
   const labelCls =
-    "text-xs font-medium text-[#7b8b84] uppercase tracking-wider block mb-1.5";
+    "text-xs font-medium text-[#8a8a8a] uppercase tracking-wider block mb-1.5";
 
   return (
     <AdminShell>
       <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#fffdf6] border border-[#e4e0d2]/80 text-xs text-[#5f726a] mb-3 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-[#2aa692]" />
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white border border-[#e5e5e5]/80 text-xs text-[#666666] mb-3">
+            <span className="w-2 h-2 rounded-full bg-[#000000]" />
             <span>Site public</span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-[#12241d]">
+          <h1 className="text-2xl md:text-3xl font-light tracking-tight text-[#000000]">
             Illustration, BD et peinture
           </h1>
-          <p className="mt-1 text-sm text-[#5f726a]">
+          <p className="mt-1 text-sm text-[#666666]">
             {works.length} travail{works.length !== 1 ? "x" : ""}
           </p>
         </div>
@@ -247,7 +247,7 @@ export default function PortfolioWorksPage() {
             type="button"
             onClick={handleImportStatic}
             disabled={importing}
-            className="inline-flex items-center gap-2 bg-[#fffdf6] border border-[#e4e0d2] px-4 py-2.5 text-sm font-medium text-[#3f534b] rounded-full transition hover:bg-[#f7f4ea] disabled:opacity-50"
+            className="inline-flex items-center gap-2 bg-white border border-[#e5e5e5] px-4 py-2.5 text-sm font-light text-[#333333] rounded-full transition hover:bg-[#f0f0f0] disabled:opacity-50"
           >
             {importing
               ? "Import en cours..."
@@ -256,7 +256,7 @@ export default function PortfolioWorksPage() {
           <button
             type="button"
             onClick={openCreateForm}
-            className="inline-flex items-center gap-2 bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 rounded-full hover:bg-[#12241d] transition shadow-xs"
+            className="inline-flex items-center gap-2 bg-[#000000] text-white text-sm font-light px-4 py-2.5 rounded-full hover:bg-[#333333] transition"
           >
             <Plus className="w-4 h-4" />
             Ajouter un travail
@@ -265,15 +265,15 @@ export default function PortfolioWorksPage() {
       </div>
 
       {error && (
-        <div className="mb-6 rounded-full border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+        <div className="mb-6 rounded-full border border-[#e5e5e5] bg-[#f5f5f5] px-4 py-3 text-sm text-black">
           {error}
         </div>
       )}
 
       <div className="space-y-5">
         {showForm && (
-          <div className="rounded-2xl bg-[#fffdf6] p-6 border border-[#e4e0d2]/70 shadow-2xs">
-            <h2 className="mb-5 text-base font-semibold text-[#12241d]">
+          <div className="rounded-2xl bg-white p-6 border border-[#e5e5e5]/70">
+            <h2 className="mb-5 text-base font-light text-[#000000]">
               {editingId ? "Modifier le travail" : "Nouveau travail"}
             </h2>
             <form
@@ -290,7 +290,7 @@ export default function PortfolioWorksPage() {
                       setForm((p) => ({ ...p, section: value }));
                     }
                   }}
-                  className={`${inputCls} bg-[#fffdf6]`}
+                  className={`${inputCls} bg-white`}
                 >
                   {PORTFOLIO_WORK_SECTIONS.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -307,7 +307,7 @@ export default function PortfolioWorksPage() {
                   onChange={(e) =>
                     setForm((p) => ({ ...p, status: e.target.value }))
                   }
-                  className={`${inputCls} bg-[#fffdf6]`}
+                  className={`${inputCls} bg-white`}
                 >
                   <option value="published">Publié</option>
                   <option value="draft">Brouillon</option>
@@ -405,7 +405,7 @@ export default function PortfolioWorksPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="rounded-full bg-[#0d3b32] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#12241d] disabled:opacity-50"
+                  className="rounded-full bg-[#000000] px-4 py-2.5 text-sm font-light text-white transition hover:bg-[#333333] disabled:opacity-50"
                 >
                   {loading
                     ? "Enregistrement..."
@@ -416,7 +416,7 @@ export default function PortfolioWorksPage() {
                 <button
                   type="button"
                   onClick={closeForm}
-                  className="rounded-full bg-[#fffdf6] px-4 py-2.5 text-sm font-medium text-[#3f534b] border border-[#e4e0d2] transition hover:bg-[#f7f4ea]"
+                  className="rounded-full bg-white px-4 py-2.5 text-sm font-light text-[#333333] border border-[#e5e5e5] transition hover:bg-[#f0f0f0]"
                 >
                   Annuler
                 </button>
@@ -425,13 +425,13 @@ export default function PortfolioWorksPage() {
           </div>
         )}
 
-        <div className="overflow-hidden rounded-2xl bg-[#fffdf6] border border-[#e4e0d2]/70 shadow-2xs">
+        <div className="overflow-hidden rounded-2xl bg-white border border-[#e5e5e5]/70">
           {works.length === 0 ? (
             <div className="p-12 text-center">
-              <p className="text-sm text-[#5f726a]">
+              <p className="text-sm text-[#666666]">
                 Aucun travail pour l&apos;instant.
               </p>
-              <p className="mt-1 text-xs text-[#7b8b84]">
+              <p className="mt-1 text-xs text-[#8a8a8a]">
                 Ajoute une photo de couverture, une série de photos et une petite
                 description. Le site affiche ensuite les travaux publiés à la
                 place des images statiques de la section.
@@ -439,7 +439,7 @@ export default function PortfolioWorksPage() {
               <button
                 type="button"
                 onClick={openCreateForm}
-                className="mt-4 rounded-full bg-[#0d3b32] text-white text-sm font-medium px-4 py-2.5 transition hover:bg-[#12241d]"
+                className="mt-4 rounded-full bg-[#000000] text-white text-sm font-light px-4 py-2.5 transition hover:bg-[#333333]"
               >
                 Ajouter un travail
               </button>
@@ -448,20 +448,20 @@ export default function PortfolioWorksPage() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-[#e9e5d8] bg-[#f7f4ea]/60">
-                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                  <tr className="border-b border-[#eeeeee] bg-[#fafafa]">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#8a8a8a] uppercase tracking-wider">
                       Couverture
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#8a8a8a] uppercase tracking-wider">
                       Titre
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#8a8a8a] uppercase tracking-wider">
                       Section
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#8a8a8a] uppercase tracking-wider">
                       Ordre
                     </th>
-                    <th className="px-6 py-4 text-left text-xs font-medium text-[#7b8b84] uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-[#8a8a8a] uppercase tracking-wider">
                       Statut
                     </th>
                     <th className="px-6 py-4" />
@@ -471,7 +471,7 @@ export default function PortfolioWorksPage() {
                   {works.map((work) => (
                     <tr
                       key={work.id}
-                      className="border-b border-[#e9e5d8] last:border-0 hover:bg-[#f7f4ea]/60 transition"
+                      className="border-b border-[#eeeeee] last:border-0 hover:bg-[#f0f0f0]/60 transition"
                     >
                       <td className="px-6 py-4">
                         {work.coverImage ? (
@@ -484,24 +484,24 @@ export default function PortfolioWorksPage() {
                             className="h-12 w-12 rounded-full object-cover"
                           />
                         ) : (
-                          <span className="text-sm text-[#7b8b84]">—</span>
+                          <span className="text-sm text-[#8a8a8a]">—</span>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-sm font-medium text-[#12241d]">
+                      <td className="px-6 py-4 text-sm font-light text-[#000000]">
                         {work.titleFr}
                       </td>
-                      <td className="px-6 py-4 text-sm text-[#5f726a]">
+                      <td className="px-6 py-4 text-sm text-[#666666]">
                         {sectionLabel(work.section)}
                       </td>
-                      <td className="px-6 py-4 text-sm text-[#7b8b84]">
+                      <td className="px-6 py-4 text-sm text-[#8a8a8a]">
                         {work.order ?? 0}
                       </td>
                       <td className="px-6 py-4">
                         <span
                           className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium border ${
                             work.status === "published"
-                              ? "bg-[#dff3ea] text-[#1f8577] border-[#b7e3d5]"
-                              : "bg-[#efece0] text-[#5f726a] border-[#e4e0d2]"
+                              ? "bg-black text-white border-black"
+                              : "bg-[#f0f0f0] text-[#666666] border-[#e5e5e5]"
                           }`}
                         >
                           {work.status === "published" ? "Publié" : "Brouillon"}
@@ -513,7 +513,7 @@ export default function PortfolioWorksPage() {
                           onClick={() => openEditForm(work)}
                           aria-label={`Modifier ${work.titleFr}`}
                           title="Modifier"
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#5f726a] transition hover:bg-[#efece0] hover:text-[#12241d] mr-2"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#666666] transition hover:bg-[#e5e5e5] hover:text-[#000000] mr-2"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -522,7 +522,7 @@ export default function PortfolioWorksPage() {
                           onClick={() => handleDelete(work)}
                           aria-label={`Supprimer ${work.titleFr}`}
                           title="Supprimer"
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-red-400 transition hover:bg-red-50 hover:text-red-600"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#8a8a8a] transition hover:bg-[#f0f0f0] hover:text-black"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

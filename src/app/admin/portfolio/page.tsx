@@ -173,27 +173,27 @@ export default function PortfolioPdfPage() {
   return (
     <AdminShell>
       <div className="mb-10">
-        <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#fffdf6] border border-[#e4e0d2]/80 text-xs text-[#5f726a] mb-3 shadow-2xs">
-          <span className="w-2 h-2 rounded-full bg-[#f6d01c]" />
+        <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white border border-[#e5e5e5]/80 text-xs text-[#666666] mb-3">
+          <span className="w-2 h-2 rounded-full bg-[#000000]" />
           <span>Site public</span>
         </div>
-        <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-[#12241d]">
+        <h1 className="text-2xl md:text-3xl font-light tracking-tight text-[#000000]">
           Portfolio PDF
         </h1>
-        <p className="mt-1 text-sm text-[#5f726a]">
+        <p className="mt-1 text-sm text-[#666666]">
           Le PDF téléchargeable depuis la section « À propos » et le pied de page
         </p>
       </div>
 
       {error && (
-        <div className="mb-6 rounded-full border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+        <div className="mb-6 rounded-full border border-[#e5e5e5] bg-[#f5f5f5] px-4 py-3 text-sm text-black">
           {error}
         </div>
       )}
 
-      <div className="rounded-2xl bg-[#fffdf6] p-6 border border-[#e4e0d2]/70 shadow-2xs">
+      <div className="rounded-2xl bg-white p-6 border border-[#e5e5e5]/70">
         {loading ? (
-          <div className="p-10 text-center text-sm text-[#7b8b84]">
+          <div className="p-10 text-center text-sm text-[#8a8a8a]">
             Chargement...
           </div>
         ) : (
@@ -202,15 +202,15 @@ export default function PortfolioPdfPage() {
               <div
                 className={`w-12 h-12 shrink-0 rounded-full flex items-center justify-center ${
                   pdfUrl
-                    ? "bg-[#dff3ea] text-[#1f8577]"
-                    : "bg-[#efece0] text-[#5f726a]"
+                    ? "bg-black text-white"
+                    : "bg-[#f0f0f0] text-[#666666]"
                 }`}
               >
                 <FileText className="w-5 h-5" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-semibold text-[#12241d] truncate">
+                  <p className="text-sm font-light text-[#000000] truncate">
                     {pdfUrl
                       ? fileName || "Portfolio PDF"
                       : "Aucun PDF publié pour l'instant"}
@@ -218,14 +218,14 @@ export default function PortfolioPdfPage() {
                   <span
                     className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium border ${
                       pdfUrl
-                        ? "bg-[#dff3ea] text-[#1f8577] border-[#b7e3d5]"
-                        : "bg-[#efece0] text-[#5f726a] border-[#e4e0d2]"
+                        ? "bg-black text-white border-black"
+                        : "bg-[#f0f0f0] text-[#666666] border-[#e5e5e5]"
                     }`}
                   >
                     {pdfUrl ? "En ligne" : "Hors ligne"}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-[#7b8b84]">
+                <p className="mt-1 text-xs text-[#8a8a8a]">
                   {pdfUrl
                     ? "Les boutons « Télécharger le portfolio (PDF) » sont affichés sur le site."
                     : "Importe un PDF pour afficher les boutons de téléchargement sur le site."}
@@ -236,7 +236,7 @@ export default function PortfolioPdfPage() {
                   href="/api/portfolio-pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#e4e0d2] bg-[#fffdf6] px-4 py-2.5 text-sm font-medium text-[#3f534b] transition hover:bg-[#f7f4ea] self-start sm:self-auto"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#e5e5e5] bg-white px-4 py-2.5 text-sm font-light text-[#333333] transition hover:bg-[#f0f0f0] self-start sm:self-auto"
                 >
                   <ExternalLink className="w-4 h-4" />
                   Voir le PDF
@@ -244,9 +244,9 @@ export default function PortfolioPdfPage() {
               )}
             </div>
 
-            <div className="border-2 border-dashed border-[#e4e0d2] rounded-2xl p-6 bg-[#f7f4ea]/60 text-center">
+            <div className="border-2 border-dashed border-[#e5e5e5] rounded-2xl p-6 bg-[#fafafa] text-center">
               <label
-                className={`inline-flex items-center gap-2 rounded-full bg-[#0d3b32] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#12241d] cursor-pointer ${
+                className={`inline-flex items-center gap-2 rounded-full bg-[#000000] px-4 py-2.5 text-sm font-light text-white transition hover:bg-[#333333] cursor-pointer ${
                   busy ? "opacity-50 cursor-not-allowed" : ""
                 }`}
               >
@@ -267,13 +267,13 @@ export default function PortfolioPdfPage() {
                   className="hidden"
                 />
               </label>
-              <p className="mt-3 text-xs text-[#7b8b84]">
+              <p className="mt-3 text-xs text-[#8a8a8a]">
                 Fichier PDF uniquement, 10 Mo maximum.
               </p>
             </div>
 
             {message && (
-              <p className="text-sm text-[#1f8577] flex items-center gap-2">
+              <p className="text-sm text-[#333333] flex items-center gap-2">
                 <Check className="w-4 h-4 shrink-0" />
                 {message}
               </p>
@@ -285,7 +285,7 @@ export default function PortfolioPdfPage() {
                   type="button"
                   onClick={handleRemove}
                   disabled={busy}
-                  className="inline-flex items-center gap-2 rounded-full border border-red-100 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-100 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#e5e5e5] bg-[#f5f5f5] px-4 py-2.5 text-sm font-light text-black transition hover:bg-[#e5e5e5] disabled:opacity-50"
                 >
                   <Trash2 className="w-4 h-4" />
                   Retirer le PDF
@@ -296,30 +296,30 @@ export default function PortfolioPdfPage() {
         )}
       </div>
 
-      <div className="mt-6 rounded-2xl bg-[#fffdf6] p-6 border border-[#e4e0d2]/70 shadow-2xs">
+      <div className="mt-6 rounded-2xl bg-white p-6 border border-[#e5e5e5]/70">
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#efece0] text-[#12241d]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f0f0f0] text-[#000000]">
             <FileDown className="w-4 h-4" />
           </span>
           <div>
-            <p className="text-sm font-medium text-[#12241d]">
+            <p className="text-sm font-light text-[#000000]">
               Où est stocké le fichier ?
             </p>
-            <p className="mt-1 text-xs text-[#7b8b84] leading-relaxed">
+            <p className="mt-1 text-xs text-[#8a8a8a] leading-relaxed">
               Le PDF est envoyé directement du navigateur vers Cloudinary, dans
               le dossier{" "}
-              <span className="font-mono text-[#3f534b]">
+              <span className="font-mono text-[#333333]">
                 onema-museum/documents
               </span>
               . Un seul fichier est gardé : un nouvel envoi supprime l&apos;ancien
               PDF. Vercel n&apos;autorise pas l&apos;écriture dans le dossier{" "}
-              <span className="font-mono text-[#3f534b]">public</span> à
+              <span className="font-mono text-[#333333]">public</span> à
               l&apos;exécution, le fichier ne peut donc pas y être rangé. Le
               lien est enregistré dans Firestore, collection{" "}
-              <span className="font-mono text-[#3f534b]">settings</span>, document{" "}
-              <span className="font-mono text-[#3f534b]">portfolio</span>. Le
+              <span className="font-mono text-[#333333]">settings</span>, document{" "}
+              <span className="font-mono text-[#333333]">portfolio</span>. Le
               téléchargement passe par{" "}
-              <span className="font-mono text-[#3f534b]">/api/portfolio-pdf</span>{" "}
+              <span className="font-mono text-[#333333]">/api/portfolio-pdf</span>{" "}
               et prend le nom du fichier importé. Si le téléchargement échoue,
               active « Allow delivery of PDF and ZIP files » dans Cloudinary
               (Settings &gt; Security).
