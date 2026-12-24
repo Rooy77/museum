@@ -98,7 +98,7 @@ export default function MuseumScene() {
           shadow-bias={-0.00005}
           shadow-normalBias={0.01}
           shadow-radius={16}
-          shadow-blurSamples={8}
+          shadow-blurSamples={16}
         />
 
         {/* Éclairage indirect de l'environnement */}
