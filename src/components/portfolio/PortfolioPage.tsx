@@ -743,7 +743,14 @@ export default function PortfolioPage({
       try {
         if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) {
           // Pas de Firebase : on garde les travaux statiques
-          if (active) setTravaux(TRAVAUX_STATIQUES);
+          if (active) {
+            setTravaux(TRAVAUX_STATIQUES);
+            setSeen((prev) => {
+              const next = new Set(prev);
+              for (const w of PORTFOLIO_WORK_SECTIONS) next.add(w.id);
+              return next;
+            });
+          }
           return;
         }
         const { db } = getFirebase();
@@ -758,11 +765,27 @@ export default function PortfolioPage({
           .filter((w) => (w.status || "published") === "published")
           .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
         // Base vide : on n'affiche rien ; base pleine : on affiche les travaux publiés
-        if (active) setTravaux(publies);
+        if (active) {
+          setTravaux(publies);
+          // Les sections chargées après le premier rendu doivent être visibles
+          // même si l'observateur d'intersection les a manquées.
+          setSeen((prev) => {
+            const next = new Set(prev);
+            for (const w of PORTFOLIO_WORK_SECTIONS) next.add(w.id);
+            return next;
+          });
+        }
       } catch (err) {
         // Lecture Firestore échouée : on garde les travaux statiques
         console.warn("Travaux Firestore indisponibles, repli statique.", err);
-        if (active) setTravaux(TRAVAUX_STATIQUES);
+        if (active) {
+          setTravaux(TRAVAUX_STATIQUES);
+          setSeen((prev) => {
+            const next = new Set(prev);
+            for (const w of PORTFOLIO_WORK_SECTIONS) next.add(w.id);
+            return next;
+          });
+        }
       }
     };
     void charger();
@@ -829,6 +852,7 @@ export default function PortfolioPage({
     const hash = window.location.hash.slice(1);
     if (hash && hash !== "accueil" && document.getElementById(hash)) {
       setUnlocked(true);
+      setSeen((prev) => (prev.has(hash) ? prev : new Set(prev).add(hash)));
       setActive(hash);
       setTimeout(
         () => document.getElementById(hash)?.scrollIntoView({ block: "start" }),
@@ -863,7 +887,7 @@ export default function PortfolioPage({
       .querySelectorAll<HTMLElement>("[data-section]")
       .forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [travaux, news]);
 
   // La modale bloque le défilement et se ferme avec Échap
   useEffect(() => {
@@ -917,6 +941,7 @@ export default function PortfolioPage({
     }
 
     setUnlocked(true);
+    setSeen((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
     setActive(id);
     history.replaceState(null, "", `#${id}`);
     requestAnimationFrame(() => {
