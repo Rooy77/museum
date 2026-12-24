@@ -84,7 +84,9 @@ export default function LoginPage() {
         router.replace("/admin/dashboard");
       } else if (user) {
         void signOut(auth).finally(() => {
-          setError("Ce compte Google n'a pas accès à l'administration.");
+          setError(
+            `Ce compte Google (${user.email ?? ""}) n'a pas accès à l'administration.`,
+          );
           setChecking(false);
         });
       } else {
@@ -97,7 +99,9 @@ export default function LoginPage() {
         if (!result?.user) return;
         if (!estAdmin(result.user)) {
           signOut(auth);
-          setError("Ce compte Google n'a pas accès à l'administration.");
+          setError(
+            `Ce compte Google (${result.user.email ?? ""}) n'a pas accès à l'administration.`,
+          );
           return;
         }
         router.replace("/admin/dashboard");
@@ -124,7 +128,9 @@ export default function LoginPage() {
         const result = await signInWithPopup(auth, provider);
         if (!estAdmin(result.user)) {
           await signOut(auth);
-          setError("Ce compte Google n'a pas accès à l'administration.");
+          setError(
+            `Ce compte Google (${result.user.email ?? ""}) n'a pas accès à l'administration.`,
+          );
           setLoading(false);
           return;
         }
