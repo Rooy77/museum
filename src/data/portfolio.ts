@@ -40,6 +40,13 @@ export const MENU: MenuItem[] = [
     }
   },
   {
+    "id": "services",
+    "label": {
+      "fr": "Services",
+      "en": "Services"
+    }
+  },
+  {
     "id": "oeuvres",
     "label": {
       "fr": "Œuvres",
@@ -210,6 +217,56 @@ export const SECTIONS: Section[] = [
       ]
     },
     "blocks": []
+  },
+  {
+    "id": "services",
+    "title": {
+      "fr": "Mes services",
+      "en": "My services"
+    },
+    "blocks": [
+      {
+        "t": "ul",
+        "items": [
+          {
+            "fr": "Bande dessinée",
+            "en": "Comics"
+          },
+          {
+            "fr": "Illustration jeunesse et éditoriale",
+            "en": "Children’s and editorial illustration"
+          },
+          {
+            "fr": "Création de personnages",
+            "en": "Character design"
+          },
+          {
+            "fr": "Illustration de couvertures",
+            "en": "Book cover illustration"
+          },
+          {
+            "fr": "Portraits numériques et traditionnels",
+            "en": "Digital and traditional portraits"
+          },
+          {
+            "fr": "Peinture sur toile",
+            "en": "Canvas painting"
+          },
+          {
+            "fr": "Création d’affiches",
+            "en": "Poster design"
+          },
+          {
+            "fr": "Conception graphique",
+            "en": "Graphic design"
+          },
+          {
+            "fr": "Ateliers et formations en dessin et bande dessinée",
+            "en": "Drawing and comics workshops and training"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "illustration",

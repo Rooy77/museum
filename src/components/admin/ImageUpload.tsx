@@ -41,9 +41,9 @@ export default function ImageUpload({ onUpload, currentImage, label = "Image" }:
 
   return (
     <div>
-      <label className="text-xs font-medium text-[#7b8b84] uppercase tracking-wider block mb-1.5">{label}</label>
+      <label className="text-xs font-medium text-[#8a8a8a] uppercase tracking-wider block mb-1.5">{label}</label>
 
-      <div className="border-2 border-dashed border-[#e4e0d2] rounded-full overflow-hidden bg-[#f7f4ea]/60 transition hover:border-[#0d3b32]">
+      <div className="border-2 border-dashed border-[#e5e5e5] rounded-full overflow-hidden bg-[#fafafa] transition hover:border-[#000000]">
         {preview ? (
           <div className="relative">
             <Image
@@ -54,7 +54,7 @@ export default function ImageUpload({ onUpload, currentImage, label = "Image" }:
               unoptimized
               className="w-full h-40 object-cover"
             />
-            <label className="absolute inset-0 flex items-center justify-center bg-[#0d3b32]/40 opacity-0 hover:opacity-100 transition cursor-pointer">
+            <label className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 hover:opacity-100 transition cursor-pointer">
               <span className="text-white text-xs font-medium">
                 {uploading ? "Upload en cours..." : "Changer l'image"}
               </span>
@@ -62,14 +62,14 @@ export default function ImageUpload({ onUpload, currentImage, label = "Image" }:
             </label>
           </div>
         ) : (
-          <label className="flex flex-col items-center justify-center h-32 cursor-pointer hover:bg-[#efece0]/50 transition">
-            <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#0d3b32] text-white">
+          <label className="flex flex-col items-center justify-center h-32 cursor-pointer hover:bg-[#e5e5e5]/50 transition">
+            <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#000000] text-white">
               <ImagePlus className="h-4 w-4" />
             </span>
-            <span className="text-sm text-[#5f726a]">
+            <span className="text-sm text-[#666666]">
               {uploading ? "Upload en cours..." : "Cliquer pour ajouter une image"}
             </span>
-            <span className="text-xs text-[#7b8b84] mt-1">PNG, JPG jusqu&apos;à 10MB</span>
+            <span className="text-xs text-[#8a8a8a] mt-1">PNG, JPG jusqu&apos;à 10MB</span>
             <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
           </label>
         )}

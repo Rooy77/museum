@@ -13,6 +13,12 @@ import Link from "next/link";
 import { collection, getDocs } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import { NEWS_TAGS, hashId, type NewsItem } from "@/lib/news";
+import {
+  PORTFOLIO_WORK_SECTIONS,
+  isPortfolioWorkSection,
+  workBlocks,
+  type PortfolioWork,
+} from "@/lib/portfolio-works";
 import styles from "./portfolio.module.css";
 import {
   CONTACT,
@@ -93,6 +99,31 @@ function IconeCourriel() {
   );
 }
 
+function IconeTelecharger() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16" />
+    </svg>
+  );
+}
+
+// Bouton de téléchargement du portfolio PDF (affiché si un PDF est publié)
+function BoutonPdf() {
+  const lang = useLang();
+  return (
+    <div className={styles.pdfActions}>
+      <a className={styles.btnPdf} href="/api/portfolio-pdf">
+        <IconeTelecharger />
+        <span>
+          {lang === "fr"
+            ? "Télécharger le portfolio (PDF)"
+            : "Download the portfolio (PDF)"}
+        </span>
+      </a>
+    </div>
+  );
+}
+
 function IconeTelephone() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -101,7 +132,7 @@ function IconeTelephone() {
   );
 }
 
-const COL_GAUCHE = ["accueil", "apropos", "oeuvres"];
+const COL_GAUCHE = ["accueil", "apropos", "services", "oeuvres"];
 const COL_DROITE = ["actualite", "contact"];
 
 // Titre de section : le premier mot en grand et en couleur, les autres plus fins
@@ -161,8 +192,32 @@ function Figure({
 }
 
 type Modale =
-  | { kind: "case"; figs: Fig[]; desc: L }
-  | { kind: "actu"; id: string; title: L; desc?: L; figs: Fig[]; video?: string };
+  | { kind: "case"; title?: L; figs: Fig[]; desc: L }
+  | { kind: "actu"; id: string; title: L; desc?: L; figs: Fig[]; video?: string }
+  | { kind: "services" };
+
+// Bouton de la section À propos : ouvre la modale de tous les services
+function BoutonServices({ onOpen }: { onOpen: () => void }) {
+  const lang = useLang();
+  return (
+    <div className={styles.servicesActions}>
+      <button type="button" className={styles.btnServices} onClick={onOpen}>
+        <span>{lang === "fr" ? "Voir mes services" : "See my services"}</span>
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 8h10M9 4l4 4-4 4" />
+        </svg>
+      </button>
+    </div>
+  );
+}
 
 // Bande dessinée : toutes les couvertures sur une seule rangée horizontale
 type BdItem = { title: L; figs: Fig[]; desc?: L };
@@ -199,7 +254,13 @@ function BandeDessinee({
         const fig = it.figs[0];
         if (!fig) return null;
         const ouvrir = it.desc
-          ? () => onOpenCase({ kind: "case", figs: it.figs, desc: it.desc! })
+          ? () =>
+              onOpenCase({
+                kind: "case",
+                title: it.title,
+                figs: it.figs,
+                desc: it.desc!,
+              })
           : () => onOpen(fig);
         return (
           <figure className={`${styles.oeuvre} ${styles.caseFig}`} key={i}>
@@ -602,13 +663,17 @@ function Ribbon() {
   );
 }
 
-export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
+export default function PortfolioPage({
+  actuId,
+  pdfUrl,
+}: { actuId?: string; pdfUrl?: string | null } = {}) {
   const [lang, setLang] = useState<Lang>("fr");
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState("accueil");
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [light, setLight] = useState<Fig | null>(null);
   const [news, setNews] = useState<NewsItem[] | null>(null);
+  const [travaux, setTravaux] = useState<PortfolioWork[] | null>(null);
   const [modale, setModale] = useState<Modale | null>(null);
   const [modaleFermeture, setModaleFermeture] = useState(false);
   const [lightFermeture, setLightFermeture] = useState(false);
@@ -636,6 +701,35 @@ export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
       } catch (err) {
         // Collection absente ou accès refusé : on garde les actualités statiques
         console.warn("Actualités Firestore indisponibles, repli statique.", err);
+      }
+    };
+    void charger();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Travaux des sections Illustration, Jeunesse, BD et Peinture publiés depuis l'admin
+  useEffect(() => {
+    let active = true;
+    const charger = async () => {
+      try {
+        if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) return;
+        const { db } = getFirebase();
+        const snap = await getDocs(collection(db, "portfolioWorks"));
+        const data = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((w) => {
+            const item = w as Partial<PortfolioWork>;
+            return isPortfolioWorkSection(item.section);
+          }) as PortfolioWork[];
+        const publies = data
+          .filter((w) => (w.status || "published") === "published")
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        if (active && publies.length > 0) setTravaux(publies);
+      } catch (err) {
+        // Collection absente ou accès refusé : aucune section de travaux n'est affichée
+        console.warn("Travaux Firestore indisponibles.", err);
       }
     };
     void charger();
@@ -807,6 +901,34 @@ export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
   const estActif = (id: string, children?: { id: string }[]) =>
     active === id || !!children?.some((c) => c.id === active);
 
+  // Sections affichées : pour les 4 sections de travaux, seuls les travaux publiés
+  // depuis l'admin sont affichés. Sans travail publié, la section n'apparaît pas.
+  const sections = SECTIONS.flatMap((s) => {
+    if (!isPortfolioWorkSection(s.id)) return [{ ...s, enRangee: s.id === "bd" }];
+    const items = (travaux ?? []).filter((w) => w.section === s.id);
+    if (!items.length) return [];
+    return [{ ...s, blocks: workBlocks(items), enRangee: true }];
+  });
+
+  const sectionsVides = new Set<string>(
+    PORTFOLIO_WORK_SECTIONS.map((w) => w.id).filter(
+      (id) => !sections.some((s) => s.id === id),
+    ),
+  );
+  const menu = MENU.flatMap((m) => {
+    if (m.children) {
+      const children = m.children.filter((c) => !sectionsVides.has(c.id));
+      return children.length ? [{ ...m, children }] : [];
+    }
+    return sectionsVides.has(m.id) ? [] : [m];
+  });
+
+  // Section Services : titre et liste des services pour la modale de la section À propos
+  const sectionServices = SECTIONS.find((s) => s.id === "services");
+  const services: L[] = (sectionServices?.blocks ?? []).flatMap((b) =>
+    b.t === "ul" ? b.items : [],
+  );
+
   return (
     <LangContext.Provider value={lang}>
       <div
@@ -829,7 +951,7 @@ export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
             </a>
 
             <div className={styles.menu}>
-              {MENU.map((m, i) => (
+              {menu.map((m, i) => (
                 <Fragment key={m.id}>
                   {i > 0 && (
                     <span className={styles.sep} aria-hidden="true">
@@ -945,7 +1067,7 @@ export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
 
             <nav className={styles.overlayNav} aria-label="Menu mobile">
               <div className={styles.overlayCol}>
-                {MENU.filter((m) => COL_GAUCHE.includes(m.id)).map((m) => (
+                {menu.filter((m) => COL_GAUCHE.includes(m.id)).map((m) => (
                   <Fragment key={m.id}>
                     {m.children ? (
                       <>
@@ -989,7 +1111,7 @@ export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
               </div>
 
               <div className={styles.overlayCol}>
-                {MENU.filter((m) => COL_DROITE.includes(m.id)).map((m) => (
+                {menu.filter((m) => COL_DROITE.includes(m.id)).map((m) => (
                   <a
                     key={m.id}
                     href={`#${m.id}`}
@@ -1121,7 +1243,7 @@ export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
 
         <Ribbon />
 
-        {SECTIONS.map((s) => (
+        {sections.map((s) => (
           <section
             key={s.id}
             id={s.id}
@@ -1134,7 +1256,7 @@ export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
                 evs={news ? newsEnEvenements(news) : groupesActualite(s.blocks)}
                 onOpen={setModale}
               />
-            ) : s.id === "bd" ? (
+            ) : s.enRangee ? (
               <BandeDessinee
                 blocks={s.blocks}
                 onOpen={setLight}
@@ -1149,6 +1271,10 @@ export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
                     onOpen={setLight}
                     onOpenCase={setModale}
                   />
+                  <BoutonServices
+                    onOpen={() => setModale({ kind: "services" })}
+                  />
+                  {pdfUrl && <BoutonPdf />}
                 </div>
               </div>
             ) : (
@@ -1176,6 +1302,7 @@ export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
               {CONTACT.social}
             </p>
             <ReseauxSociaux />
+            {pdfUrl && <BoutonPdf />}
             <div className={styles.piedBas}>
               <span>© {new Date().getFullYear()}</span>
               <Link href="/admin/login">Administration</Link>
@@ -1216,68 +1343,145 @@ export default function PortfolioPage({ actuId }: { actuId?: string } = {}) {
             role="dialog"
             aria-modal="true"
             aria-label={
-              modale.kind === "actu" ? modale.title[lang] : "Fiche de l’œuvre"
+              modale.kind === "actu"
+                ? modale.title[lang]
+                : modale.kind === "services"
+                  ? lang === "fr"
+                    ? "Mes services"
+                    : "My services"
+                  : "Fiche de l’œuvre"
             }
             onClick={() => setModaleFermeture(true)}
           >
-            <div
-              className={styles.modalCarte}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                className={styles.modalFermer}
-                onClick={() => setModaleFermeture(true)}
-                aria-label="Fermer"
+            {modale.kind === "actu" ? (
+              <div
+                className={styles.modalCarte}
+                onClick={(e) => e.stopPropagation()}
               >
-                <IconeFermer />
-              </button>
-              {modale.kind === "actu" && (
+                <button
+                  type="button"
+                  className={styles.modalFermer}
+                  onClick={() => setModaleFermeture(true)}
+                  aria-label="Fermer"
+                >
+                  <IconeFermer />
+                </button>
                 <h3 className={styles.modalTitre}>
                   <T t={modale.title} />
                 </h3>
-              )}
-              {modale.kind === "actu" && modale.desc && (
-                <p className={styles.modalTexte}>
-                  <T t={modale.desc} />
-                </p>
-              )}
-              <div
-                className={
-                  modale.kind === "case"
-                    ? styles.modalImages2
-                    : styles.modalImages
-                }
-              >
-                {modale.figs.map((f, i) => (
-                  <Image
-                    key={`${f.src}-${i}`}
-                    src={f.src}
-                    alt={f.alt}
-                    width={f.w}
-                    height={f.h}
-                    sizes="(min-width: 900px) 45vw, 90vw"
-                  />
-                ))}
-              </div>
-              {modale.kind === "actu" && modale.video && (
-                <video
-                  className={styles.modalVideo}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  src={modale.video}
-                />
-              )}
-              {modale.kind === "actu" && (
+                {modale.desc && (
+                  <p className={styles.modalTexte}>
+                    <T t={modale.desc} />
+                  </p>
+                )}
                 <Partage titre={modale.title[lang]} lang={lang} id={modale.id} />
-              )}
-              {modale.kind === "case" && (
-                <p className={styles.modalTexte}>
-                  <T t={modale.desc} />
-                </p>
-              )}
-            </div>
+                <div className={styles.modalImages}>
+                  {modale.figs.map((f, i) => (
+                    <Image
+                      key={`${f.src}-${i}`}
+                      src={f.src}
+                      alt={f.alt}
+                      width={f.w}
+                      height={f.h}
+                      sizes="(min-width: 900px) 45vw, 90vw"
+                    />
+                  ))}
+                </div>
+                {modale.video && (
+                  <video
+                    className={styles.modalVideo}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    src={modale.video}
+                  />
+                )}
+              </div>
+            ) : modale.kind === "services" ? (
+              <div
+                className={styles.modalCarte}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  className={styles.modalFermer}
+                  onClick={() => setModaleFermeture(true)}
+                  aria-label="Fermer"
+                >
+                  <IconeFermer />
+                </button>
+                <h3 className={styles.modalTitre}>
+                  <T
+                    t={
+                      sectionServices?.title ?? {
+                        fr: "Mes services",
+                        en: "My services",
+                      }
+                    }
+                  />
+                </h3>
+                <ul className={styles.modalServices}>
+                  {services.map((it, i) => (
+                    <li key={i}>
+                      <T t={it} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div
+                className={`${styles.modalCarte} ${styles.modalCarteOeuvre}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  className={`${styles.modalFermer} ${styles.modalFermerOeuvre}`}
+                  onClick={() => setModaleFermeture(true)}
+                  aria-label="Fermer"
+                >
+                  <IconeFermer />
+                </button>
+                <div className={styles.oeuvreGrille}>
+                  {modale.figs[0] && (
+                    <div className={styles.oeuvreCouverture}>
+                      <Image
+                        src={modale.figs[0].src}
+                        alt={modale.figs[0].alt}
+                        width={modale.figs[0].w}
+                        height={modale.figs[0].h}
+                        sizes="(min-width: 820px) 50vw, 90vw"
+                      />
+                    </div>
+                  )}
+                  <div className={styles.oeuvreInfos}>
+                    {modale.title && (
+                      <h3 className={styles.oeuvreTitre}>
+                        <T t={modale.title} />
+                      </h3>
+                    )}
+                    {(modale.desc.fr.trim() || modale.desc.en.trim()) && (
+                      <p className={styles.oeuvreTexte}>
+                        <T t={modale.desc} />
+                      </p>
+                    )}
+                    {modale.figs.length > 1 && (
+                      <div className={styles.oeuvreSerie}>
+                        {modale.figs.slice(1).map((f, i) => (
+                          <Image
+                            key={`${f.src}-${i}`}
+                            src={f.src}
+                            alt={f.alt}
+                            width={f.w}
+                            height={f.h}
+                            sizes="(min-width: 820px) 22vw, 45vw"
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

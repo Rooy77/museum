@@ -7,7 +7,9 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// Dossiers autorisés dans Cloudinary : onema-museum/<dossier>
+// Dossiers d'images autorisés dans Cloudinary : onema-museum/<dossier>
+// Le PDF du portfolio n'utilise pas cette route : il part directement vers Cloudinary
+// (route /api/upload/sign), car Vercel limite le corps d'une fonction à 4,5 Mo.
 const ALLOWED_FOLDERS = ["artworks", "news"];
 const MAX_SIZE = 10 * 1024 * 1024; // 10 Mo
 
