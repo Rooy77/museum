@@ -237,11 +237,7 @@ function groupesBd(blocks: Block[]): BdItem[] {
   return items;
 }
 
-function BandeDessinee({
-  blocks,
-  onOpen,
-  onOpenCase,
-}: {
+function MurOeuvres({ blocks, onOpen, onOpenCase }: {
   blocks: Block[];
   onOpen: (fig: Fig) => void;
   onOpenCase: (m: Modale) => void;
@@ -249,7 +245,7 @@ function BandeDessinee({
   const lang = useLang();
   const items = groupesBd(blocks);
   return (
-    <div className={styles.bdRangee}>
+    <div className={styles.mur}>
       {items.map((it, i) => {
         const fig = it.figs[0];
         if (!fig) return null;
@@ -263,13 +259,13 @@ function BandeDessinee({
               })
           : () => onOpen(fig);
         return (
-          <figure className={`${styles.oeuvre} ${styles.caseFig}`} key={i}>
+          <figure className={styles.oeuvre} key={i}>
             <Image
               src={fig.src}
               alt={fig.alt}
               width={fig.w}
               height={fig.h}
-              sizes="(min-width: 1100px) 340px, (min-width: 700px) 33vw, 100vw"
+              sizes="(min-width: 1100px) 360px, (min-width: 700px) 45vw, 100vw"
               tabIndex={0}
               onClick={ouvrir}
               onKeyDown={(e) => e.key === "Enter" && ouvrir()}
@@ -904,10 +900,10 @@ export default function PortfolioPage({
   // Sections affichées : pour les 4 sections de travaux, seuls les travaux publiés
   // depuis l'admin sont affichés. Sans travail publié, la section n'apparaît pas.
   const sections = SECTIONS.flatMap((s) => {
-    if (!isPortfolioWorkSection(s.id)) return [{ ...s, enRangee: s.id === "bd" }];
+    if (!isPortfolioWorkSection(s.id)) return [s];
     const items = (travaux ?? []).filter((w) => w.section === s.id);
     if (!items.length) return [];
-    return [{ ...s, blocks: workBlocks(items), enRangee: true }];
+    return [{ ...s, blocks: workBlocks(items) }];
   });
 
   const sectionsVides = new Set<string>(
@@ -1256,8 +1252,8 @@ export default function PortfolioPage({
                 evs={news ? newsEnEvenements(news) : groupesActualite(s.blocks)}
                 onOpen={setModale}
               />
-            ) : s.enRangee ? (
-              <BandeDessinee
+            ) : isPortfolioWorkSection(s.id) ? (
+              <MurOeuvres
                 blocks={s.blocks}
                 onOpen={setLight}
                 onOpenCase={setModale}
