@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PortfolioPage from "@/components/portfolio/PortfolioPage";
 import JsonLd from "@/components/seo/JsonLd";
 import { getPortfolioPdf } from "@/lib/settings-server";
+import { listPortfolioWorks } from "@/lib/portfolio-works-server";
 import {
   HOME_DESCRIPTION,
   HOME_KEYWORDS,
@@ -37,10 +38,13 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const pdf = await getPortfolioPdf();
+  const [pdf, works] = await Promise.all([
+    getPortfolioPdf(),
+    listPortfolioWorks(),
+  ]);
   return (
     <>
-      <JsonLd data={homeJsonLd()} />
+      <JsonLd data={homeJsonLd(works)} />
       <PortfolioPage pdfUrl={pdf?.url ?? null} />
     </>
   );

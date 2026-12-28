@@ -35,6 +35,13 @@ export interface PortfolioWork {
   updatedAt?: string;
 }
 
+// Garde les travaux des 4 sections du portfolio et les trie par ordre d'affichage
+export function trierTravaux(items: PortfolioWork[]): PortfolioWork[] {
+  return items
+    .filter((w) => isPortfolioWorkSection(w.section))
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
 // Travaux statiques des sections du portfolio, pour l'import dans Firestore depuis l'admin
 // (bande dessinée : un travail par titre ; autres sections : un travail par image).
 export function staticPortfolioWorks(): Omit<PortfolioWork, "id">[] {

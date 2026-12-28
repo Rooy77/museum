@@ -35,6 +35,8 @@ function docToWork(
     section,
     titleFr: fsString(fields.titleFr) ?? "",
     titleEn: fsString(fields.titleEn),
+    subtitleFr: fsString(fields.subtitleFr),
+    subtitleEn: fsString(fields.subtitleEn),
     descriptionFr: fsString(fields.descriptionFr),
     descriptionEn: fsString(fields.descriptionEn),
     coverImage: fsString(fields.coverImage) ?? "",

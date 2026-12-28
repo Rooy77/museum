@@ -29,6 +29,7 @@ import {
   PORTFOLIO_WORK_SECTIONS,
   isPortfolioWorkSection,
   staticPortfolioWorks,
+  trierTravaux,
   workBlocks,
   type PortfolioWork,
 } from "@/lib/portfolio-works";
@@ -161,6 +162,13 @@ const TRAVAUX_STATIQUES: PortfolioWork[] = staticPortfolioWorks().map((w, i) => 
   id: `static-${i}`,
 }));
 
+// Ajoute les 4 sections de travaux aux sections déjà visibles
+function avecSectionsTravaux(prev: Set<string>): Set<string> {
+  const next = new Set(prev);
+  for (const w of PORTFOLIO_WORK_SECTIONS) next.add(w.id);
+  return next;
+}
+
 // Petite illustration pour chaque service (même ordre que la liste des services)
 const ICONES_SERVICES = [
   BookOpen,
@@ -259,10 +267,10 @@ function BoutonServices({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-// Bande dessinée : toutes les couvertures sur une seule rangée horizontale
+// Regroupe les blocs d'une section en œuvres : titre, photos, description, sous-titre
 type BdItem = { title: L; figs: Fig[]; desc?: L; subtitle?: L };
 
-function groupesBd(blocks: Block[]): BdItem[] {
+function grouperOeuvres(blocks: Block[]): BdItem[] {
   const items: BdItem[] = [];
   for (const b of blocks) {
     if (b.t === "h3") items.push({ title: b.text, figs: [] });
@@ -284,7 +292,7 @@ function MurOeuvres({ blocks, onOpen, onOpenCase }: {
   onOpenCase: (m: Modale) => void;
 }) {
   const lang = useLang();
-  const items = groupesBd(blocks);
+  const items = grouperOeuvres(blocks);
   return (
     <div className={styles.mur}>
       {items.map((it, i) => {
@@ -331,7 +339,7 @@ function GrilleJeunesse({
   onOpenCase: (m: Modale) => void;
 }) {
   const lang = useLang();
-  const items = groupesBd(blocks);
+  const items = grouperOeuvres(blocks);
   return (
     <div className={styles.invitesGrille}>
       {items.map((it, i) => {
@@ -813,46 +821,32 @@ export default function PortfolioPage({
           // Pas de Firebase : on garde les travaux statiques
           if (active) {
             setTravaux(TRAVAUX_STATIQUES);
-            setSeen((prev) => {
-              const next = new Set(prev);
-              for (const w of PORTFOLIO_WORK_SECTIONS) next.add(w.id);
-              return next;
-            });
+            setSeen(avecSectionsTravaux);
           }
           return;
         }
         const { db } = getFirebase();
         const snap = await getDocs(collection(db, "portfolioWorks"));
-        const data = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .filter((w) => {
-            const item = w as Partial<PortfolioWork>;
-            return isPortfolioWorkSection(item.section);
-          }) as PortfolioWork[];
-        const publies = data
-          .filter((w) => (w.status || "published") === "published")
-          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        const data = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        })) as PortfolioWork[];
+        const publies = trierTravaux(
+          data.filter((w) => (w.status || "published") === "published"),
+        );
         // Base vide : on n'affiche rien ; base pleine : on affiche les travaux publiés
         if (active) {
           setTravaux(publies);
           // Les sections chargées après le premier rendu doivent être visibles
           // même si l'observateur d'intersection les a manquées.
-          setSeen((prev) => {
-            const next = new Set(prev);
-            for (const w of PORTFOLIO_WORK_SECTIONS) next.add(w.id);
-            return next;
-          });
+          setSeen(avecSectionsTravaux);
         }
       } catch (err) {
         // Lecture Firestore échouée : on garde les travaux statiques
         console.warn("Travaux Firestore indisponibles, repli statique.", err);
         if (active) {
           setTravaux(TRAVAUX_STATIQUES);
-          setSeen((prev) => {
-            const next = new Set(prev);
-            for (const w of PORTFOLIO_WORK_SECTIONS) next.add(w.id);
-            return next;
-          });
+          setSeen(avecSectionsTravaux);
         }
       }
     };
@@ -1024,7 +1018,7 @@ export default function PortfolioPage({
     active === id || !!children?.some((c) => c.id === active);
 
   // Sections affichées : pour les 4 sections de travaux, on affiche les travaux
-  // publiés depuis l'admin, ou les travaux statiques si aucun n'est publié.
+  // publiés depuis l'admin (ou les travaux statiques si Firebase est indisponible).
   const sections = SECTIONS.flatMap((s) => {
     // La section Services n'est plus affichée dans la page : la liste est dans la modale
     if (s.id === "services") return [];

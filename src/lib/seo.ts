@@ -1,6 +1,7 @@
 // Données SEO partagées : URL du site, métadonnées et données structurées (JSON-LD)
 import { CONTACT, SECTIONS, SOCIALS } from "@/data/portfolio";
 import { NEWS_TAGS, type NewsItem } from "./news";
+import type { PortfolioWork } from "./portfolio-works";
 
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://plachikibenali.com"
@@ -84,8 +85,30 @@ export type ArtworkInfo = {
   sectionEn: string;
 };
 
-// Toutes les œuvres exposées dans le portfolio (sans doublon)
-export function artworks(): ArtworkInfo[] {
+function sectionTitle(id: string): { fr: string; en: string } {
+  return SECTIONS.find((s) => s.id === id)?.title ?? { fr: id, en: id };
+}
+
+// Toutes les œuvres exposées dans le portfolio (sans doublon).
+// Si des travaux publiés depuis l'admin sont fournis, ils remplacent les données statiques.
+export function artworks(works?: PortfolioWork[]): ArtworkInfo[] {
+  if (works?.length) {
+    return works
+      .filter((w) => !!w.coverImage)
+      .map((w) => {
+        const title = sectionTitle(w.section);
+        const fr = (w.titleFr || "").trim();
+        return {
+          name: fr,
+          nameEn: (w.titleEn || "").trim() || fr,
+          image: w.coverImage,
+          width: 1200,
+          height: 800,
+          section: title.fr,
+          sectionEn: title.en,
+        };
+      });
+  }
   const seen = new Set<string>();
   const out: ArtworkInfo[] = [];
   for (const s of SECTIONS) {
@@ -121,7 +144,22 @@ export type BookInfo = {
 };
 
 // Livres et bandes dessinées de Plachiki Benali
-export function books(): BookInfo[] {
+export function books(works?: PortfolioWork[]): BookInfo[] {
+  if (works?.length) {
+    return works.flatMap((w) => {
+      if (w.section !== "bd" && w.section !== "jeunesse") return [];
+      const fr = (w.titleFr || "").trim();
+      if (!fr) return [];
+      return [{
+        name: fr,
+        nameEn: (w.titleEn || "").trim() || fr,
+        description: (w.descriptionFr || "").trim() || undefined,
+        descriptionEn: (w.descriptionEn || "").trim() || undefined,
+        image: w.coverImage || undefined,
+        collection: sectionTitle(w.section).fr,
+      }];
+    });
+  }
   const out: BookInfo[] = [];
   const bd = SECTIONS.find((s) => s.id === "bd");
   if (bd) {
@@ -232,9 +270,9 @@ export function websiteJsonLd() {
   };
 }
 
-export function homeJsonLd() {
-  const arts = artworks();
-  const bks = books();
+export function homeJsonLd(works?: PortfolioWork[]) {
+  const arts = artworks(works);
+  const bks = books(works);
   return {
     "@context": "https://schema.org",
     "@graph": [

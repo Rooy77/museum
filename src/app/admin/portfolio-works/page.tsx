@@ -19,6 +19,7 @@ import {
   PORTFOLIO_WORK_SECTIONS,
   isPortfolioWorkSection,
   staticPortfolioWorks,
+  trierTravaux,
   type PortfolioWork,
   type PortfolioWorkSection,
 } from "@/lib/portfolio-works";
@@ -66,14 +67,11 @@ export default function PortfolioWorksPage() {
       setError("");
       const { db } = getFirebase();
       const snap = await getDocs(collection(db, "portfolioWorks"));
-      const data = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .filter((w) => {
-          const item = w as Partial<PortfolioWork>;
-          return isPortfolioWorkSection(item.section);
-        }) as PortfolioWork[];
-      data.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-      setWorks(data);
+      const data = snap.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+      })) as PortfolioWork[];
+      setWorks(trierTravaux(data));
     } catch (err) {
       console.error("Erreur chargement des travaux :", err);
       setError(
@@ -244,7 +242,7 @@ export default function PortfolioWorksPage() {
             <span>Site public</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-light tracking-tight text-[#000000]">
-            Illustration, BD et peinture
+            Illustration, albums jeunesse, BD et peinture
           </h1>
           <p className="mt-1 text-sm text-[#666666]">
             {works.length} travail{works.length !== 1 ? "x" : ""}
