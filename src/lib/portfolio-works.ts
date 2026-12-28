@@ -23,6 +23,8 @@ export interface PortfolioWork {
   section: PortfolioWorkSection;
   titleFr: string;
   titleEn?: string;
+  subtitleFr?: string;
+  subtitleEn?: string;
   descriptionFr?: string;
   descriptionEn?: string;
   coverImage: string;
@@ -97,6 +99,8 @@ export function workBlocks(works: PortfolioWork[]): Block[] {
     const fr = (w.titleFr || "").trim();
     const en = (w.titleEn || "").trim() || fr;
     const title: L = { fr, en };
+    const subFr = (w.subtitleFr || "").trim();
+    const subEn = (w.subtitleEn || "").trim() || subFr;
     const descFr = (w.descriptionFr || "").trim();
     const descEn = (w.descriptionEn || "").trim() || descFr;
     const srcs = [w.coverImage, ...(w.images || [])].filter(Boolean);
@@ -109,7 +113,12 @@ export function workBlocks(works: PortfolioWork[]): Block[] {
     }));
     if (!figs.length) continue;
     blocks.push({ t: "h3", text: title });
-    blocks.push({ t: "case", desc: { fr: descFr, en: descEn }, figs });
+    blocks.push({
+      t: "case",
+      desc: { fr: descFr, en: descEn },
+      subtitle: subFr ? { fr: subFr, en: subEn } : undefined,
+      figs,
+    });
   }
   return blocks;
 }

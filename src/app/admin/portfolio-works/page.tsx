@@ -28,6 +28,8 @@ interface WorkForm {
   section: PortfolioWorkSection;
   titleFr: string;
   titleEn: string;
+  subtitleFr: string;
+  subtitleEn: string;
   descriptionFr: string;
   descriptionEn: string;
   coverImage: string;
@@ -40,6 +42,8 @@ const emptyForm: WorkForm = {
   section: "illustration",
   titleFr: "",
   titleEn: "",
+  subtitleFr: "",
+  subtitleEn: "",
   descriptionFr: "",
   descriptionEn: "",
   coverImage: "",
@@ -95,6 +99,8 @@ export default function PortfolioWorksPage() {
       section: work.section,
       titleFr: work.titleFr || "",
       titleEn: work.titleEn || "",
+      subtitleFr: work.subtitleFr || "",
+      subtitleEn: work.subtitleEn || "",
       descriptionFr: work.descriptionFr || "",
       descriptionEn: work.descriptionEn || "",
       coverImage: work.coverImage || "",
@@ -134,6 +140,8 @@ export default function PortfolioWorksPage() {
         section: form.section,
         titleFr: form.titleFr.trim(),
         titleEn: form.titleEn.trim(),
+        subtitleFr: form.subtitleFr.trim(),
+        subtitleEn: form.subtitleEn.trim(),
         descriptionFr: form.descriptionFr.trim(),
         descriptionEn: form.descriptionEn.trim(),
         coverImage: form.coverImage,
@@ -339,6 +347,30 @@ export default function PortfolioWorksPage() {
                 />
               </div>
 
+              <div>
+                <label className={labelCls}>Sous-titre (FR)</label>
+                <input
+                  value={form.subtitleFr}
+                  onChange={(e) =>
+                    setForm((p) => ({ ...p, subtitleFr: e.target.value }))
+                  }
+                  placeholder="Sous-titre du travail (optionnel)"
+                  className={inputCls}
+                />
+              </div>
+
+              <div>
+                <label className={labelCls}>Sous-titre (EN)</label>
+                <input
+                  value={form.subtitleEn}
+                  onChange={(e) =>
+                    setForm((p) => ({ ...p, subtitleEn: e.target.value }))
+                  }
+                  placeholder="English subtitle (optionnel)"
+                  className={inputCls}
+                />
+              </div>
+
               <div className="md:col-span-2">
                 <label className={labelCls}>Description (FR)</label>
                 <textarea
@@ -489,6 +521,11 @@ export default function PortfolioWorksPage() {
                       </td>
                       <td className="px-6 py-4 text-sm font-light text-[#000000]">
                         {work.titleFr}
+                        {work.subtitleFr && (
+                          <span className="block text-xs text-[#8a8a8a]">
+                            {work.subtitleFr}
+                          </span>
+                        )}
                       </td>
                       <td className="px-6 py-4 text-sm text-[#666666]">
                         {sectionLabel(work.section)}

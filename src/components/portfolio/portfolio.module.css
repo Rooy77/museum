@@ -28,13 +28,6 @@
   box-sizing: border-box;
 }
 
-/* Au chargement, seul le hero est visible : la page ne défile pas */
-.verrou {
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-}
-
 .root a {
   color: inherit;
 }
@@ -533,7 +526,7 @@
 .heroFond img {
   object-fit: cover;
   object-position: center 35%;
-  opacity: 0.18;
+  opacity: 0.9;
 }
 .heroFond::after {
   content: "";
@@ -541,8 +534,8 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(13, 59, 50, 0.75) 0%,
-    rgba(13, 59, 50, 0.2) 55%,
+    rgba(13, 59, 50, 0.45) 0%,
+    rgba(13, 59, 50, 0.14) 55%,
     rgba(13, 59, 50, 0) 100%
   );
 }
@@ -617,21 +610,6 @@
 }
 .heroTexte {
   max-width: 46rem;
-}
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin: 0 0 1.35rem;
-  padding: 0.5rem 0.95rem;
-  border-radius: 9999px;
-  background: var(--menthe);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.2;
-  color: var(--primaire);
 }
 .heroTitre {
   margin: 0;
@@ -819,6 +797,11 @@
 .btnPlein {
   background: var(--safran);
   color: var(--primaire) !important;
+}
+button.btnPlein {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
 }
 .btnPlein .dot {
   background: var(--primaire);
@@ -1124,6 +1107,111 @@
 }
 .caseFig figcaption {
   padding-top: 0.75rem;
+}
+
+/* Albums jeunesse : grille de cartes façon « Les invités » */
+.invitesGrille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 1.25rem;
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .invitesGrille {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.5rem 2rem;
+  }
+}
+.inviteCarte {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--encre);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.inviteImage {
+  display: block;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--sable-clair);
+}
+.inviteImage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 1.5rem;
+  cursor: pointer;
+  transition: transform 0.8s var(--ease-out-expo);
+}
+.inviteCarte:hover .inviteImage img,
+.inviteCarte:focus-visible .inviteImage img {
+  transform: scale(1.05);
+}
+.inviteBas {
+  margin-top: 1.4rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.inviteTexte {
+  display: block;
+  min-width: 0;
+}
+.inviteTitre {
+  display: inline;
+  font-family: var(--font-aminute), system-ui, sans-serif;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--encre);
+  padding-bottom: 0.12rem;
+  background-image: linear-gradient(var(--safran), var(--safran));
+  background-repeat: no-repeat;
+  background-size: 0% 2px;
+  background-position: 0 100%;
+  transition: background-size 0.5s var(--ease-out-expo);
+}
+.inviteCarte:hover .inviteTitre,
+.inviteCarte:focus-visible .inviteTitre {
+  background-size: 100% 2px;
+}
+.inviteSousTitre {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: rgba(18, 36, 29, 0.62);
+}
+.inviteFleche {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(18, 36, 29, 0.15);
+  color: var(--encre);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+.inviteFleche svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+.inviteCarte:hover .inviteFleche,
+.inviteCarte:focus-visible .inviteFleche {
+  background: var(--primaire);
+  border-color: var(--primaire);
+  color: var(--sable);
 }
 
 /* Actualité : tuiles façon « temps forts » */
@@ -1505,6 +1593,12 @@
   line-height: 1.1;
   color: var(--sable);
 }
+.oeuvreSousTitre {
+  margin: 0 0 0.8rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: rgba(247, 244, 234, 0.72);
+}
 .oeuvreTexte {
   margin: 0 0 1rem;
   font-size: 1rem;
@@ -1656,10 +1750,19 @@
   border-top: 1px solid rgba(242, 235, 223, 0.15);
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   font-size: 0.85rem;
   color: rgba(242, 235, 223, 0.65);
+}
+.piedBas .reseaux {
+  margin-top: 0;
+  gap: 0.5rem;
+}
+.piedBas .reseau {
+  width: 2.35rem;
+  height: 2.35rem;
 }
 
 /* Visionneuse plein écran */

@@ -3,7 +3,7 @@ import { CONTACT, SECTIONS, SOCIALS } from "@/data/portfolio";
 import { NEWS_TAGS, type NewsItem } from "./news";
 
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://plachikimuseum.vercel.app"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://plachikibenali.com"
 ).replace(/\/+$/, "");
 
 export const SITE_NAME = "Plachiki Museum";
@@ -29,6 +29,8 @@ export const OG_IMAGE = {
 export const KEYWORDS = [
   "Plachiki Benali",
   "Plachiki",
+  "plachikibenali.com",
+  "site officiel de Plachiki Benali",
   "artiste visuel",
   "artiste congolais",
   "artiste autodidacte",
@@ -55,6 +57,8 @@ export const KEYWORDS = [
   "Noa tome 1",
   "musée virtuel 3D",
   "Plachiki Museum",
+  "artiste de Goma",
+  "artiste RDC",
 ];
 
 export const HOME_KEYWORDS = [
