@@ -1,6 +1,7 @@
 // Fichier llms.txt : résumé du site pour les modèles et agents IA
 import { CONTACT, SOCIALS } from "@/data/portfolio";
 import { listNewsItems } from "@/lib/news-server";
+import { listPortfolioWorks } from "@/lib/portfolio-works-server";
 import {
   SITE_NAME,
   SITE_URL,
@@ -14,9 +15,12 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const news = await listNewsItems();
-  const arts = artworks();
-  const bks = books();
+  const [news, works] = await Promise.all([
+    listNewsItems(),
+    listPortfolioWorks(),
+  ]);
+  const arts = artworks(works);
+  const bks = books(works);
   const collabs = collaborations();
 
   const lines: string[] = [

@@ -49,13 +49,6 @@ export default function HeroWall() {
 
   return (
     <main className="site relative min-h-screen overflow-hidden bg-wall flex flex-col">
-      <Link
-        href="/admin/login"
-        className="absolute top-4 right-5 z-10 text-sm text-smoke hover:text-ink underline underline-offset-4"
-      >
-        Administration
-      </Link>
-
       {/* Le mur */}
       <div className="flex-1 flex items-center justify-center px-4 sm:px-[6vw] pt-14">
         <div className="flex items-center justify-center gap-[3vw]">

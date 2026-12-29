@@ -38,12 +38,6 @@ export default function HomeMuseum() {
               </span>
             </div>
           </Link>
-          <Link
-            href="/admin/login"
-            className="text-sm text-zinc-500 hover:text-zinc-900 transition-colors"
-          >
-            Administration
-          </Link>
         </div>
       </header>
 

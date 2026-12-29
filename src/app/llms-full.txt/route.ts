@@ -30,6 +30,9 @@ export async function GET() {
           "",
           `#### ${w.titleFr}${w.titleEn ? ` / ${w.titleEn}` : ""}`,
         );
+        if (w.subtitleFr || w.subtitleEn) {
+          lines.push(`- ${w.subtitleFr ?? ""} / ${w.subtitleEn ?? ""}`);
+        }
         if (w.descriptionFr || w.descriptionEn) {
           lines.push(`- ${w.descriptionFr ?? ""} / ${w.descriptionEn ?? ""}`);
         }

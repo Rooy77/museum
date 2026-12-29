@@ -29,6 +29,7 @@ import {
   PORTFOLIO_WORK_SECTIONS,
   isPortfolioWorkSection,
   staticPortfolioWorks,
+  trierTravaux,
   workBlocks,
   type PortfolioWork,
 } from "@/lib/portfolio-works";
@@ -146,12 +147,27 @@ function IconeTelephone() {
 }
 
 const COL_GAUCHE = ["accueil", "apropos", "oeuvres"];
+const ORDRE_SECTIONS = [
+  "illustration",
+  "apropos",
+  "jeunesse",
+  "bd",
+  "peinture",
+  "actualite",
+];
 
 // Travaux de démonstration du site, affichés tant qu'aucun travail n'est publié depuis l'admin
 const TRAVAUX_STATIQUES: PortfolioWork[] = staticPortfolioWorks().map((w, i) => ({
   ...w,
   id: `static-${i}`,
 }));
+
+// Ajoute les 4 sections de travaux aux sections déjà visibles
+function avecSectionsTravaux(prev: Set<string>): Set<string> {
+  const next = new Set(prev);
+  for (const w of PORTFOLIO_WORK_SECTIONS) next.add(w.id);
+  return next;
+}
 
 // Petite illustration pour chaque service (même ordre que la liste des services)
 const ICONES_SERVICES = [
@@ -224,7 +240,7 @@ function Figure({
 }
 
 type Modale =
-  | { kind: "case"; title?: L; figs: Fig[]; desc: L }
+  | { kind: "case"; title?: L; subtitle?: L; figs: Fig[]; desc: L }
   | { kind: "actu"; id: string; title: L; desc?: L; figs: Fig[]; video?: string }
   | { kind: "services" };
 
@@ -251,10 +267,10 @@ function BoutonServices({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-// Bande dessinée : toutes les couvertures sur une seule rangée horizontale
-type BdItem = { title: L; figs: Fig[]; desc?: L };
+// Regroupe les blocs d'une section en œuvres : titre, photos, description, sous-titre
+type BdItem = { title: L; figs: Fig[]; desc?: L; subtitle?: L };
 
-function groupesBd(blocks: Block[]): BdItem[] {
+function grouperOeuvres(blocks: Block[]): BdItem[] {
   const items: BdItem[] = [];
   for (const b of blocks) {
     if (b.t === "h3") items.push({ title: b.text, figs: [] });
@@ -264,6 +280,7 @@ function groupesBd(blocks: Block[]): BdItem[] {
       const it = items[items.length - 1];
       it.figs.push(...b.figs);
       it.desc = b.desc;
+      it.subtitle = b.subtitle;
     }
   }
   return items;
@@ -275,7 +292,7 @@ function MurOeuvres({ blocks, onOpen, onOpenCase }: {
   onOpenCase: (m: Modale) => void;
 }) {
   const lang = useLang();
-  const items = groupesBd(blocks);
+  const items = grouperOeuvres(blocks);
   return (
     <div className={styles.mur}>
       {items.map((it, i) => {
@@ -286,6 +303,7 @@ function MurOeuvres({ blocks, onOpen, onOpenCase }: {
               onOpenCase({
                 kind: "case",
                 title: it.title,
+                subtitle: it.subtitle,
                 figs: it.figs,
                 desc: it.desc!,
               })
@@ -306,6 +324,66 @@ function MurOeuvres({ blocks, onOpen, onOpenCase }: {
               <span className={styles.legendeTexte}>{it.title[lang]}</span>
             </figcaption>
           </figure>
+        );
+      })}
+    </div>
+  );
+}
+
+// Albums jeunesse : grille de cartes avec titre et sous-titre (façon « Les invités »)
+function GrilleJeunesse({
+  blocks,
+  onOpenCase,
+}: {
+  blocks: Block[];
+  onOpenCase: (m: Modale) => void;
+}) {
+  const lang = useLang();
+  const items = grouperOeuvres(blocks);
+  return (
+    <div className={styles.invitesGrille}>
+      {items.map((it, i) => {
+        const fig = it.figs[0];
+        if (!fig) return null;
+        const ouvrir = () =>
+          onOpenCase({
+            kind: "case",
+            title: it.title,
+            subtitle: it.subtitle,
+            figs: it.figs,
+            desc: it.desc ?? { fr: "", en: "" },
+          });
+        return (
+          <button
+            type="button"
+            key={i}
+            className={styles.inviteCarte}
+            onClick={ouvrir}
+          >
+            <span className={styles.inviteImage}>
+              <Image
+                src={fig.src}
+                alt={fig.alt}
+                width={fig.w}
+                height={fig.h}
+                sizes="(min-width: 768px) 30vw, 45vw"
+              />
+            </span>
+            <span className={styles.inviteBas}>
+              <span className={styles.inviteTexte}>
+                <span className={styles.inviteTitre}>{it.title[lang]}</span>
+                {it.subtitle &&
+                  (it.subtitle.fr.trim() || it.subtitle.en.trim()) && (
+                    <span className={styles.inviteSousTitre}>
+                      {it.subtitle[lang]}
+                    </span>
+                  )}
+              </span>
+              <span className={styles.inviteFleche} aria-hidden="true">
+                <Fleche />
+              </span>
+            </span>
+          </button>
         );
       })}
     </div>
@@ -704,8 +782,6 @@ export default function PortfolioPage({
   const [modale, setModale] = useState<Modale | null>(null);
   const [modaleFermeture, setModaleFermeture] = useState(false);
   const [lightFermeture, setLightFermeture] = useState(false);
-  // Au départ, seul le hero est visible et la page ne défile pas
-  const [unlocked, setUnlocked] = useState(false);
   const [surHero, setSurHero] = useState(true);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -745,46 +821,32 @@ export default function PortfolioPage({
           // Pas de Firebase : on garde les travaux statiques
           if (active) {
             setTravaux(TRAVAUX_STATIQUES);
-            setSeen((prev) => {
-              const next = new Set(prev);
-              for (const w of PORTFOLIO_WORK_SECTIONS) next.add(w.id);
-              return next;
-            });
+            setSeen(avecSectionsTravaux);
           }
           return;
         }
         const { db } = getFirebase();
         const snap = await getDocs(collection(db, "portfolioWorks"));
-        const data = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .filter((w) => {
-            const item = w as Partial<PortfolioWork>;
-            return isPortfolioWorkSection(item.section);
-          }) as PortfolioWork[];
-        const publies = data
-          .filter((w) => (w.status || "published") === "published")
-          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        const data = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        })) as PortfolioWork[];
+        const publies = trierTravaux(
+          data.filter((w) => (w.status || "published") === "published"),
+        );
         // Base vide : on n'affiche rien ; base pleine : on affiche les travaux publiés
         if (active) {
           setTravaux(publies);
           // Les sections chargées après le premier rendu doivent être visibles
           // même si l'observateur d'intersection les a manquées.
-          setSeen((prev) => {
-            const next = new Set(prev);
-            for (const w of PORTFOLIO_WORK_SECTIONS) next.add(w.id);
-            return next;
-          });
+          setSeen(avecSectionsTravaux);
         }
       } catch (err) {
         // Lecture Firestore échouée : on garde les travaux statiques
         console.warn("Travaux Firestore indisponibles, repli statique.", err);
         if (active) {
           setTravaux(TRAVAUX_STATIQUES);
-          setSeen((prev) => {
-            const next = new Set(prev);
-            for (const w of PORTFOLIO_WORK_SECTIONS) next.add(w.id);
-            return next;
-          });
+          setSeen(avecSectionsTravaux);
         }
       }
     };
@@ -807,7 +869,6 @@ export default function PortfolioPage({
     const ev = evs.find((e) => e.id === actuId);
     if (!ev) return;
     setActuOuverte(true);
-    setUnlocked(true);
     setActive("actualite");
     setModale({ kind: "actu", ...ev });
   }, [actuId, news, actuOuverte]);
@@ -851,7 +912,6 @@ export default function PortfolioPage({
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (hash && hash !== "accueil" && document.getElementById(hash)) {
-      setUnlocked(true);
       setSeen((prev) => (prev.has(hash) ? prev : new Set(prev).add(hash)));
       setActive(hash);
       setTimeout(
@@ -864,12 +924,12 @@ export default function PortfolioPage({
   // En-tête clair sur le hero coloré, sable une fois plus bas
   useEffect(() => {
     const onScroll = () => {
-      setSurHero(!unlocked || window.scrollY < window.innerHeight - 96);
+      setSurHero(window.scrollY < window.innerHeight - 96);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [unlocked]);
+  }, []);
 
   // La section au milieu de l'écran s'anime et s'allume dans le menu
   useEffect(() => {
@@ -933,14 +993,12 @@ export default function PortfolioPage({
     setMenuOpen(false);
 
     if (id === "accueil") {
-      setUnlocked(false);
       setActive("accueil");
       history.replaceState(null, "", "#accueil");
       window.scrollTo({ top: 0 });
       return;
     }
 
-    setUnlocked(true);
     setSeen((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
     setActive(id);
     history.replaceState(null, "", `#${id}`);
@@ -960,7 +1018,7 @@ export default function PortfolioPage({
     active === id || !!children?.some((c) => c.id === active);
 
   // Sections affichées : pour les 4 sections de travaux, on affiche les travaux
-  // publiés depuis l'admin, ou les travaux statiques si aucun n'est publié.
+  // publiés depuis l'admin (ou les travaux statiques si Firebase est indisponible).
   const sections = SECTIONS.flatMap((s) => {
     // La section Services n'est plus affichée dans la page : la liste est dans la modale
     if (s.id === "services") return [];
@@ -971,6 +1029,10 @@ export default function PortfolioPage({
     if (!items.length) return [];
     return [{ ...s, blocks: workBlocks(items) }];
   });
+  // À propos se place juste en dessous de la section Illustration
+  sections.sort(
+    (a, b) => ORDRE_SECTIONS.indexOf(a.id) - ORDRE_SECTIONS.indexOf(b.id),
+  );
 
   const sectionsVides = new Set<string>(
     PORTFOLIO_WORK_SECTIONS.map((w) => w.id).filter(
@@ -993,11 +1055,7 @@ export default function PortfolioPage({
 
   return (
     <LangContext.Provider value={lang}>
-      <div
-        className={`${styles.root} ${
-          unlocked ? "" : styles.verrou
-        }`}
-      >
+      <div className={styles.root}>
         <nav
           className={`${styles.nav} ${surHero ? styles.surHero : styles.surFond}`}
           aria-label="Menu principal"
@@ -1244,9 +1302,6 @@ export default function PortfolioPage({
 
           <div className={`${styles.container} ${styles.heroGrille}`}>
             <div className={styles.heroTexte}>
-              <p className={styles.eyebrow}>
-                Artiste visuel · Goma, RD Congo
-              </p>
               <h1 className={styles.heroTitre}>
                 <span className={styles.heroLigne}>Plachiki</span>
                 <span className={`${styles.heroLigne} ${styles.heroAccent}`}>
@@ -1258,14 +1313,18 @@ export default function PortfolioPage({
               </p>
               <p className={styles.heroNote}>Prix Kelly Ntep 2024</p>
               <div className={styles.heroActions}>
-                <a href="#apropos" className={styles.btnPlein} onClick={goTo("apropos")}>
+                <button
+                  type="button"
+                  className={styles.btnPlein}
+                  onClick={() => setModale({ kind: "services" })}
+                >
                   <span>
                     <T t={HERO.cta} />
                   </span>
                   <span className={styles.dot} aria-hidden="true">
                     <Fleche />
                   </span>
-                </a>
+                </button>
                 <Link href="/museum" className={styles.btnContour}>
                   <span>
                     <T t={{ fr: "Visite 3D", en: "3D tour" }} />
@@ -1319,11 +1378,15 @@ export default function PortfolioPage({
                 onOpen={setModale}
               />
             ) : isPortfolioWorkSection(s.id) ? (
-              <MurOeuvres
-                blocks={s.blocks}
-                onOpen={setLight}
-                onOpenCase={setModale}
-              />
+              s.id === "jeunesse" ? (
+                <GrilleJeunesse blocks={s.blocks} onOpenCase={setModale} />
+              ) : (
+                <MurOeuvres
+                  blocks={s.blocks}
+                  onOpen={setLight}
+                  onOpenCase={setModale}
+                />
+              )
             ) : s.bio ? (
               <div className={styles.bio}>
                 <Figure fig={s.bio.portrait} onOpen={setLight} legende={false} />
@@ -1363,11 +1426,10 @@ export default function PortfolioPage({
               <br />
               {CONTACT.social}
             </p>
-            <ReseauxSociaux />
             {pdfUrl && <BoutonPdf />}
             <div className={styles.piedBas}>
               <span>© {new Date().getFullYear()}</span>
-              <Link href="/admin/login">Administration</Link>
+              <ReseauxSociaux />
             </div>
           </div>
         </footer>
@@ -1527,6 +1589,13 @@ export default function PortfolioPage({
                         <T t={modale.title} />
                       </h3>
                     )}
+                    {modale.subtitle &&
+                      (modale.subtitle.fr.trim() ||
+                        modale.subtitle.en.trim()) && (
+                        <p className={styles.oeuvreSousTitre}>
+                          <T t={modale.subtitle} />
+                        </p>
+                      )}
                     {(modale.desc.fr.trim() || modale.desc.en.trim()) && (
                       <p className={styles.oeuvreTexte}>
                         <T t={modale.desc} />
