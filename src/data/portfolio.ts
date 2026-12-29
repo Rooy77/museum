@@ -8,7 +8,7 @@ export type Block =
   | { t: "h3"; text: L }
   | { t: "ul"; items: L[] }
   | { t: "wall"; figs: Fig[] }
-  | { t: "case"; figs: Fig[]; desc: L }
+  | { t: "case"; figs: Fig[]; desc: L; subtitle?: L }
   | { t: "video"; src: string };
 
 export type Section = {
@@ -105,8 +105,8 @@ export const HERO: { subtitle: L; cta: L; img: Fig } = {
     "en": "Visual artist, comics author and illustrator"
   },
   "cta": {
-    "fr": "Commencer la visite",
-    "en": "Start the visit"
+    "fr": "Voir mes services",
+    "en": "See my services"
   },
   "img": {
     "src": "/portfolio/02-savane-au-couchant.jpg",
